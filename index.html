@@ -347,6 +347,82 @@ dialog.bm-dialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:
 }
 @media print {.bsf-trigger,.bsf-popover {display:none!important}}
 
+.bse-dialog {
+  box-sizing: border-box; width: min(700px,calc(100vw - 22px)); max-width: none;
+  max-height: min(94vh,860px); max-height: min(94dvh,860px); margin: auto;
+  padding: 0; overflow: auto; overscroll-behavior: contain; direction: rtl;
+  color: #1c443a; border: 1px solid #b1c5b4; border-radius: 15px;
+  background: #fffef8; box-shadow: 0 18px 65px #123c344a;
+  font: 500 14px/1.55 var(--ui,"Noto Arabic UI",Tahoma,sans-serif);
+}
+.bse-dialog::backdrop {background: #123d3980}
+.bse-dialog .bse-head {
+  display:flex;align-items:center;gap:10px;padding:11px 17px;
+  background:#edf3e8;border-bottom:1px solid #cfdbcb
+}
+.bse-head h2 {margin:0;flex:1;min-width:0;font:700 clamp(21px,3.6vw,30px)/1.25 var(--display,Amiri,serif);color:#1b4e40}
+.bse-dialog button {
+  min-height:38px;padding:4px 11px;border:1px solid #acbfb0;border-radius:8px;
+  color:#214c3e;background:#fffdf7;cursor:pointer;font:inherit;font-weight:700;line-height:1.4
+}
+.bse-dialog button:hover:not(:disabled):not([aria-disabled=true]) {border-color:#4b8068;background:#e9f1e7}
+.bse-dialog button:disabled {cursor:default;opacity:.5}
+.bse-dialog .bse-close {width:39px;min-height:39px;padding:0;font:400 24px/1 Arial,sans-serif}
+.bse-dialog .bse-apply {color:white;background:#225f50;border-color:#225f50}
+.bse-dialog .bse-apply:hover:not(:disabled) {color:white;background:#164c40}
+.bse-body {display:grid;gap:10px;padding:15px 17px 17px}
+.bse-parts {display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.bse-parts button {min-width:0}
+.bse-parts button[aria-pressed=true],.bse-parts button[aria-pressed=true]:hover {background:#20594c;color:#fffdf2;border-color:#20594c}
+.bse-figure {background:#f3f6ee;border:1px solid #c7d4c4;border-radius:11px;padding:6px 8px}
+.bse-view {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bse-view strong {font-size:14px;padding-inline:3px}
+.bse-view button {font-size:13px;min-height:33px}
+.bse-dialog .bse-canvas {
+  display:block;width:100%;height:clamp(180px,36vh,335px);height:clamp(180px,36dvh,335px);
+  border:0;touch-action:none;cursor:crosshair;user-select:none
+}
+.bse-canvas[data-view=solid] {cursor:grab}
+.bse-canvas[data-view=solid]:active {cursor:grabbing}
+.bse-counter {display:flex;align-items:center;justify-content:space-between;gap:7px}
+.bse-counter output {font-weight:700;color:#185747}
+.bse-counter button {font-size:12px;min-height:34px}
+.bse-help,.bse-note {font:inherit;margin:0;color:#3c574c;line-height:1.55}
+.bse-note {font-size:12px}
+.bse-alternative {border-block-start:1px solid #d5dfd0}
+.bse-alternative summary {cursor:pointer;padding:6px 0 1px;font-size:13px;color:#285a47}
+.bse-numbers {display:flex;flex-wrap:wrap;gap:5px;padding-block:6px 1px}
+.bse-numbers button {min-width:40px;min-height:40px}
+.bse-numbers button[aria-disabled=true] {background:#e6ecd4;border-color:#839e66;color:#364f24}
+.bse-dialog :is(button,summary,canvas):focus-visible {outline:3px solid #aa7934;outline-offset:2px}
+@media(max-width:520px){
+ .bse-dialog {width:calc(100vw - 12px);max-height:96vh;max-height:96dvh;font-size:13px;border-radius:11px}
+ .bse-dialog .bse-head {gap:5px;padding:8px}
+ .bse-head h2 {font-size:22px}.bse-head .bse-apply {padding-inline:7px;font-size:11px}
+ .bse-head button,.bse-dialog .bse-close,.bse-view button,.bse-counter button,.bse-parts button,.bse-numbers button {min-height:44px}
+ .bse-dialog .bse-close,.bse-numbers button {min-width:44px}
+ .bse-body {padding:9px;gap:7px}.bse-parts {gap:4px}.bse-parts button {padding-inline:3px;font-size:12px}
+ .bse-dialog .bse-canvas {height:clamp(205px,38vh,325px);height:clamp(205px,38dvh,325px)}
+}
+@media(orientation:landscape) and (max-height:510px){
+ .bse-dialog {max-height:96vh;max-height:96dvh}
+ .bse-dialog .bse-head {padding-block:5px}
+ .bse-body {padding:8px 11px;gap:6px}
+ .bse-dialog .bse-canvas {height:clamp(155px,47vh,210px);height:clamp(155px,47dvh,210px)}
+}
+
+.bst-toolbar {position:absolute;top:0;left:0;z-index:4;display:flex;max-width:calc(100% - 6px);align-items:stretch;gap:1px;padding:2px;margin:0;border:1px solid #a0bba7;border-radius:11px;box-shadow:0 2px 7px #183f322a;background:#fffef8;color:#214d3e;box-sizing:border-box;line-height:1.35}
+.bst-toolbar[hidden] {display:none!important}
+.sb-app .bst-toolbar button,.bst-toolbar button {box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:36px;padding:3px 7px;border:1px solid transparent;border-radius:7px;background:transparent;color:inherit;font:700 13px/1.4 var(--ui,Tahoma,Arial,sans-serif);white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.bst-toolbar svg {display:block;flex:none;width:18px;height:18px}
+.bst-toolbar button[data-wb-solid-action=color] svg {color:var(--bst-color,#287b67);background:#f0f3ee;border:1px solid #b9c9bc;border-radius:4px}
+.sb-app .bst-toolbar button:is(:hover,[aria-pressed=true],[aria-expanded=true]),.bst-toolbar button:is(:hover,[aria-pressed=true],[aria-expanded=true]) {background:#e6efe4;border-color:#7b9e82;color:#194b37}
+.bst-toolbar button:focus-visible {outline:2px solid #a86926;outline-offset:-2px}
+.bst-toolbar.bst-narrow button {flex:1;flex-direction:column;gap:1px;padding:2px 4px;font-size:11px}
+.bst-toolbar.bst-narrow svg {width:15px;height:15px}
+@media(pointer:coarse) {.sb-app .bst-toolbar button,.bst-toolbar button {min-height:42px}}
+@media print {.bst-toolbar,.bst-palette {display:none!important}}
+
 :root{--display:Amiri,"Noto Naskh Arabic",Georgia,serif;--ui:"Noto Arabic UI",Tahoma,Arial,sans-serif;--sb-ink:#173d35;--sb-deep:#123f3a;--sb-teal:#205d4d;--sb-gold:#e7c994;--sb-line:#bdcbbb;--sb-paper:#fffefa;direction:rtl;color-scheme:light;font-family:var(--ui);background:#e6ede4}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -3030,6 +3106,7 @@ License-Reference: /usr/share/common-licenses/GPL-3
     function place(){
       const old=original;
       const item={...(old||{mode:'solid',x:408,y:152,w:384,h:320}),...state,color:currentColor()};
+      if(old&&old.kind!==state.kind)delete item.anatomy;
       original=null;api.place(item,old);
     }
     submit.addEventListener('click',place);
@@ -3049,7 +3126,7 @@ License-Reference: /usr/share/common-licenses/GPL-3
     }
     return {settings,openGallery,edit,destroy(){destroyed=true;drag=null;ui.remove();}};
   }
-  window.BoardSolids={attach,draw};
+  window.BoardSolids={attach,draw,camera,geometry:kind=>models[kind]};
 })();
 
 (() => {
@@ -4003,6 +4080,692 @@ License-Reference: /usr/share/common-licenses/GPL-3
 
 (() => {
   'use strict';
+  const tau = 2*Math.PI;
+  const digits = value => String(value).replace(/\d/g,n=>'٠١٢٣٤٥٦٧٨٩'[n]);
+  const dot = (a,b) => a.reduce((s,v,i)=>s+v*b[i],0);
+  const minus = (a,b) => a.map((v,i)=>v-b[i]);
+  const mean = pts => pts[0].map((_,i)=>pts.reduce((s,p)=>s+p[i],0)/pts.length);
+  const distance = (a,b) => Math.hypot(...minus(a,b));
+  const key = (a,b) => a<b?a+'/'+b:b+'/'+a;
+  const flatCounts={cube:[6,12,8],cuboid:[6,12,8],pyramid:[5,8,5],triPrism:[5,9,6]};
+  const curvedCounts={sphere:[0,1,0,0],cylinder:[2,1,2,0],cone:[1,1,1,1]};
+  const notes={
+    sphere:'للكرة سطح منحنٍ واحد. لا أوجه مستوية لها ولا أحرف ولا رؤوس. لا تنبسط على هيئة شبكة مستوية من دون تشوّه.',
+    cone:'للمخروط قاعدة دائرية وسطح جانبي منحنٍ ورأس واحد. حافّة القاعدة الدائرية واحدة، والخطان المستقيمان في القطاع ينتجان عن فتح السطح.',
+    cylinder:'للأسطوانة قاعدتان دائريتان وسطح جانبي منحنٍ، ولها حافّتان دائريتان. عند فتحها يصبح سطحها الجانبي مستطيلًا.'
+  };
+  function info(kind){
+    const flat=flatCounts[kind];
+    if(flat)return {faces:flat[0],edges:flat[1],vertices:flat[2],flat:flat[0],curved:0,hasNet:true,note:''};
+    const s=curvedCounts[kind];
+    if(!s)return null;
+    return {faces:s[0]+s[1],flat:s[0],curved:s[1],edges:s[2],vertices:s[3],hasNet:kind!=='sphere',note:notes[kind]};
+  }
+  function name(kind,part,id){
+    const curved=curvedCounts[kind];
+    if(curved){
+      if(part==='faces'){
+        if(kind==='sphere')return 'السطح الكروي';
+        if(id===curved[0])return 'السطح الجانبي المنحني';
+        return kind==='cone'?'القاعدة الدائرية':('القاعدة الدائرية '+digits(id+1));
+      }
+      if(part==='edges')return 'الحافّة الدائرية '+digits(id+1);
+    }
+    if(part==='faces'&&kind==='pyramid')return id===0?'القاعدة المربعة':('الوجه المثلث '+digits(id));
+    const label={faces:'الوجه',edges:'الحرف',vertices:'الرأس'}[part];
+    return label+' '+digits(id+1);
+  }
+  function circle(x,y,r){return Array.from({length:96},(_,i)=>[x+r*Math.cos(tau*i/96),y+r*Math.sin(tau*i/96)]);}
+  function closed(pts){return [...pts,pts[0]];}
+  function path(ctx,pts,close=false){
+    ctx.beginPath();ctx.moveTo(...pts[0]);
+    for(let i=1;i<pts.length;i++)ctx.lineTo(...pts[i]);
+    if(close)ctx.closePath();
+  }
+  function inPolygon(pts,x,y){
+    let yes=false;
+    for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+      const a=pts[i],b=pts[j];
+      if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])yes=!yes;
+    }
+    return yes;
+  }
+  function along(line,x,y){
+    let best=Infinity;
+    for(let i=1;i<line.length;i++){
+      const [ax,ay]=line[i-1],[bx,by]=line[i],dx=bx-ax,dy=by-ay;
+      const t=Math.min(1,Math.max(0,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)));
+      best=Math.min(best,Math.hypot(x-ax-t*dx,y-ay-t*dy));
+    }
+    return best;
+  }
+  function newScene(){return {faces:[],edges:[],vertices:[],seams:[],folds:[]};}
+  const feature=(id,pts)=>({id,pts});
+  // Each child face folds around the one shared hinge with its parent.
+  const trees={
+    cube:[2,[2,3],[3,4],[4,5],[2,0],[2,1]],
+    cuboid:[2,[2,3],[3,4],[4,5],[2,0],[2,1]],
+    triPrism:[2,[2,3],[3,4],[2,0],[2,1]],
+    pyramid:[0,[0,1],[0,2],[0,3],[0,4]]
+  };
+  function flatNet(kind,m){
+    const result=newScene(),tree=trees[kind],laid=new Map(),hinges=new Set();
+    function lay(id,a,b,pa,pb,side){
+      const vec=minus(pb,pa),len=distance(pa,pb),ux=vec[0]/len,uy=vec[1]/len;
+      const axis=minus(m.points[b],m.points[a]).map(v=>v/len);
+      const mapping=new Map();
+      for(const v of m.faces[id].ids){
+        if(v===a||v===b){mapping.set(v,v===a?pa:pb);continue;}
+        const delta=minus(m.points[v],m.points[a]),run=dot(delta,axis);
+        const rise=side*Math.sqrt(Math.max(0,dot(delta,delta)-run*run));
+        mapping.set(v,[pa[0]+ux*run-uy*rise,pa[1]+uy*run+ux*rise]);
+      }
+      laid.set(id,mapping);
+    }
+    const root=tree[0],[a,b]=m.faces[root].ids;
+    lay(root,a,b,[0,0],[distance(m.points[a],m.points[b]),0],1);
+    for(const [parent,child] of tree.slice(1)){
+      const from=laid.get(parent),[a,b]=m.faces[child].ids.filter(id=>from.has(id));
+      const pa=from.get(a),pb=from.get(b),center=mean([...from.values()]);
+      const cross=(pb[0]-pa[0])*(center[1]-pa[1])-(pb[1]-pa[1])*(center[0]-pa[0]);
+      lay(child,a,b,pa,pb,cross>0?-1:1);hinges.add(key(a,b));
+      result.folds.push([pa,pb]);
+    }
+    const edgeIds=new Map(m.edges.map((edge,i)=>[key(edge.a,edge.b),i]));
+    for(const [id,mapping] of laid){
+      const ids=m.faces[id].ids,pts=ids.map(i=>mapping.get(i));
+      result.faces.push(feature(id,pts));
+      ids.forEach((a,j)=>{
+        const b=ids[(j+1)%ids.length],tag=key(a,b);
+        result.edges.push({...feature(edgeIds.get(tag),[mapping.get(a),mapping.get(b)]),fold:hinges.has(tag)});
+        result.vertices.push(feature(a,[mapping.get(a)]));
+      });
+    }
+    return result;
+  }
+  function curvedNet(kind){
+    const s=newScene(),r=1.02;
+    if(kind==='cylinder'){
+      const w=tau*r,h=2.08,top=0,bottom=h;
+      s.faces.push(feature(2,[[0,top],[w,top],[w,bottom],[0,bottom]]));
+      // Two disks are tangent to the long sides. Each long side and its disk rim
+      // are the same circular edge before the net is cut.
+      for(const [id,y,direction] of [[1,top,-1],[0,bottom,1]]){
+        const disk=circle(w/2,y+direction*r,r);
+        s.faces.push(feature(id,disk));
+        s.edges.push(feature(id,closed(disk)),feature(id,[[0,y],[w,y]]));
+      }
+      s.seams.push([[0,top],[0,bottom]],[[w,top],[w,bottom]]);
+    }else{
+      const slant=Math.hypot(2.28,r),angle=tau*r/slant;
+      const arc=Array.from({length:97},(_,i)=>{const t=Math.PI/2-angle/2+angle*i/96;return [slant*Math.cos(t),slant*Math.sin(t)];});
+      const apex=[0,0],disk=circle(0,slant+r,r);
+      s.faces.push(feature(1,[apex,...arc]),feature(0,disk));
+      s.edges.push(feature(0,arc),feature(0,closed(disk)));
+      s.seams.push([apex,arc[0]],[apex,arc.at(-1)]);s.vertices.push(feature(0,[apex]));
+    }
+    return s;
+  }
+  const netCache=new Map();
+  function net(kind,item,model){
+    if(!netCache.has(kind))netCache.set(kind,flatCounts[kind]?flatNet(kind,model):curvedNet(kind));
+    const raw=netCache.get(kind),pts=raw.faces.flatMap(f=>f.pts);
+    const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+    const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys);
+    const scale=.88*Math.min(item.w/(r-l),item.h/(b-t));
+    const map=([x,y])=>[item.x+item.w/2+(x-(l+r)/2)*scale,item.y+item.h/2+(y-(t+b)/2)*scale];
+    const s=newScene();
+    for(const key of ['faces','edges','vertices'])s[key]=raw[key].map(f=>({...f,pts:f.pts.map(map)}));
+    for(const key of ['folds','seams'])s[key]=raw[key].map(line=>line.map(map));
+    return s;
+  }
+  function folded(item,m){
+    const kind=item.kind,s=newScene(),mx=item.x+item.w/2,my=item.y+item.h/2;
+    const camera=window.BoardSolids.camera(item.azimuth,item.elevation);
+    const frame=Math.min(item.w,item.h)*.91;
+    const scale=Math.max(.1,frame*.48/(m?.radius||1));
+    const project=v=>[mx+scale*dot(v,camera.right),my-scale*dot(v,camera.up)];
+    if(kind==='sphere'){
+      s.faces.push(feature(0,circle(mx,my,scale)));
+      return s;
+    }
+    const points=m.points.map(project),visible=m.faces.map(f=>dot(f.n,camera.toward)>1e-7);
+    const indices=m.faces.map((_,i)=>i).filter(i=>visible[i]).sort((a,b)=>dot(m.faces[a].c,camera.toward)-dot(m.faces[b].c,camera.toward));
+    const smooth=Boolean(m.smooth);
+    const count=smooth?(kind==='cone'?m.points.length-1:m.points.length/2):0;
+    for(const i of indices){
+      const id=!smooth?i:i<count?(kind==='cone'?1:2):i-count;
+      s.faces.push(feature(id,m.faces[i].ids.map(v=>points[v])));
+    }
+    const verts=new Set();
+    m.edges.forEach((edge,i)=>{
+      if(!edge.adj.some(f=>visible[f]))return;
+      const {a,b}=edge;
+      if(smooth){
+        // Circumferences only. Mesh generator lines and the lateral silhouette
+        // of a smooth surface are not edges of the mathematical solid.
+        const bottom=a<count&&b<count;
+        if(!bottom&&(kind!=='cylinder'||a<count||b<count))return;
+        s.edges.push(feature(bottom?0:1,[points[a],points[b]]));
+      }else{
+        s.edges.push(feature(i,[points[a],points[b]]));
+        verts.add(a);verts.add(b);
+      }
+    });
+    for(const id of verts)s.vertices.push(feature(id,[points[id]]));
+    if(kind==='cone'&&visible.slice(0,count).some(Boolean))s.vertices.push(feature(0,[points[count]]));
+    return s;
+  }
+  const faceTints=[.52,.73,.60,.78,.65,.45];
+  const selectedInk='#852e06',selectedFill='#ffd47a';
+  function tones(color){
+    const hex=/^#[\da-f]{6}$/i.test(color)?color:'#277b68';
+    const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+    const mix=(end,f)=>'rgb('+rgb.map((c,i)=>Math.round(c*(1-f)+end[i]*f)).join(',')+')';
+    return {ink:mix([25,37,42],.60),fold:mix([56,64,68],.55),faces:faceTints.map(f=>mix([248,250,246],f))};
+  }
+  function drawNet(ctx,s,pen,tone){
+    ctx.lineWidth=pen;ctx.setLineDash([]);
+    for(const face of s.faces){
+      path(ctx,face.pts,true);ctx.fillStyle=tone.faces[face.id%tone.faces.length];ctx.fill();
+    }
+    ctx.strokeStyle=tone.ink;
+    for(const edge of s.edges)if(!edge.fold){path(ctx,edge.pts);ctx.stroke();}
+    ctx.strokeStyle=tone.fold;ctx.lineWidth=pen*.85;ctx.setLineDash([pen*2.8,pen*2]);
+    for(const pts of [...s.folds,...s.seams]){path(ctx,pts);ctx.stroke();}
+    ctx.setLineDash([]);
+  }
+  function drawMarks(ctx,s,part,marked,pen,tone){
+    if(part==='faces'){
+      ctx.fillStyle=selectedFill;
+      ctx.save();ctx.globalAlpha=.82;
+      // Fill all selected visible components as a single path so curved face
+      // tessellation does not acquire dark seams from successive fills.
+      ctx.beginPath();
+      for(const f of s.faces)if(marked.has(f.id)){
+        ctx.moveTo(...f.pts[0]);for(const p of f.pts.slice(1))ctx.lineTo(...p);ctx.closePath();
+      }
+      ctx.fill();ctx.restore();
+      if(marked.size){
+        ctx.strokeStyle=tone.ink;ctx.lineWidth=pen;
+        for(const edge of s.edges){ctx.setLineDash(edge.fold?[pen*2.8,pen*2]:[]);path(ctx,edge.pts);ctx.stroke();}
+        ctx.strokeStyle=tone.fold;ctx.setLineDash([pen*2.8,pen*2]);
+        for(const seam of s.seams){path(ctx,seam);ctx.stroke();}
+      }
+    }else if(part==='edges'){
+      for(const selected of [false,true]){
+        ctx.strokeStyle=selected?selectedInk:tone.ink;ctx.lineWidth=pen*(selected?3.1:1.35);
+        for(const e of s.edges)if(marked.has(e.id)===selected){
+          ctx.setLineDash(e.fold?[pen*2.8,pen*1.6]:[]);path(ctx,e.pts);ctx.stroke();
+        }
+      }
+    }else if(part==='vertices'){
+      ctx.setLineDash([]);
+      for(const v of s.vertices){
+        const yes=marked.has(v.id),r=pen*(yes?3.6:2.7);
+        ctx.beginPath();ctx.arc(...v.pts[0],r,0,tau);ctx.fillStyle=yes?selectedFill:'#ffffff';ctx.fill();
+        ctx.strokeStyle=yes?selectedInk:tone.ink;ctx.lineWidth=pen*1.1;ctx.stroke();
+      }
+    }
+  }
+  function render(ctx,item,options={}){
+    const spec=info(item?.kind);
+    if(!spec||!ctx||!item?.w||!item?.h)return {hit:()=>null};
+    const viewNet=options.view==='net'&&spec.hasNet;
+    const m=window.BoardSolids.geometry(item.kind);
+    const s=viewNet?net(item.kind,item,m):folded(item,m);
+    const part=options.part,marked=new Set(options.marked||[]);
+    const pen=Math.max(1,Math.min(3,Math.min(item.w,item.h)*.006)),tone=tones(item.color);
+    ctx.save();ctx.lineJoin=ctx.lineCap='round';ctx.beginPath();ctx.rect(item.x,item.y,item.w,item.h);ctx.clip();
+    if(viewNet)drawNet(ctx,s,pen,tone);
+    else window.BoardSolids.draw(ctx,{...item,mode:'solid',axes:false,caption:false});
+    drawMarks(ctx,s,part,marked,pen,tone);ctx.restore();
+    return {hit(x,y,tolerance=8){
+      if(!Number.isFinite(x)||!Number.isFinite(y)||x<item.x||y<item.y||x>item.x+item.w||y>item.y+item.h)return null;
+      if(part==='faces'){
+        for(let i=s.faces.length-1;i>=0;i--){const face=s.faces[i];if(inPolygon(face.pts,x,y))return face.id;}
+      }else if(part==='edges'||part==='vertices'){
+        let winner=null,best=tolerance;
+        for(const f of s[part]){
+          const d=part==='edges'?along(f.pts,x,y):distance(f.pts[0],[x,y]);
+          if(d<=best){winner=f.id;best=d;}
+        }
+        return winner;
+      }
+      return null;
+    }};
+  }
+  window.BoardSolidAnatomy={info,name,render};
+})();
+
+(() => {
+  'use strict';
+
+  const names = {
+    cube: 'المكعّب', cuboid: 'متوازي المستطيلات', pyramid: 'الهرم الرباعي',
+    triPrism: 'المنشور الثلاثي', cylinder: 'الأسطوانة', cone: 'المخروط', sphere: 'الكرة'
+  };
+  const digits = n => String(n).replace(/\d/g, digit => '٠١٢٣٤٥٦٧٨٩'[digit]);
+  const parts = ['faces', 'edges', 'vertices'];
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+  function attach({paper, canvas: board, apply}) {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'bse-dialog';
+    dialog.dir = 'rtl';
+    dialog.dataset.bseDialog = '';
+    dialog.setAttribute('aria-label', 'تفكيك المجسّم وعدّ أجزائه');
+    dialog.innerHTML = `<header class="bse-head">
+      <h2 data-bse-title></h2><button type="button" class="bse-apply" data-bse-apply>تطبيق على السبورة</button><button type="button" class="bse-close" data-bse-close aria-label="إغلاق والعودة إلى السبورة" title="إغلاق">×</button>
+    </header>
+    <div class="bse-body">
+      <div class="bse-tools"><div class="bse-parts" role="group" aria-label="اختر الأجزاء التي تريد عدّها"></div></div>
+      <div class="bse-figure">
+        <div class="bse-view"><strong data-bse-view-name></strong><button type="button" data-bse-view></button></div>
+        <canvas class="bse-canvas" data-bse-canvas tabindex="0" role="img"></canvas>
+      </div>
+      <div class="bse-counter"><output data-bse-count aria-live="polite" aria-atomic="true"></output><button type="button" data-bse-reset>إعادة العدّ</button></div>
+      <p class="bse-help" data-bse-help></p><p class="bse-note" data-bse-note></p>
+      <details class="bse-alternative"><summary>اختيار الأجزاء بالأرقام</summary><div class="bse-numbers" role="group"></div></details>
+    </div>`;
+    (paper.closest('#sb-interface') || document.body).append(dialog);
+    const find = selector => dialog.querySelector(selector);
+    const plot = find('[data-bse-canvas]');
+    const ctx = plot.getContext('2d');
+    const buttons = parts.map(part => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.bsePart = part;
+      button.addEventListener('click', () => { session.part = part; update(); });
+      find('.bse-parts').append(button);
+      return button;
+    });
+    const alternative = find('.bse-alternative');
+    const numbers = find('.bse-numbers');
+    const toggle = find('[data-bse-view]');
+    const count = find('[data-bse-count]');
+    const reset = find('[data-bse-reset]');
+    const help = find('[data-bse-help]');
+    const note = find('[data-bse-note]');
+    let session = null, scene = null, pointer = null, returnFocus = null;
+
+    function labels() {
+      const curved = session.facts.curved > 0;
+      return {
+        faces: curved ? ['الأسطح', 'سطح'] : ['الأوجه', 'وجه'],
+        edges: curved ? ['الحواف المنحنية', 'حافة'] : ['الأحرف', 'حرف'],
+        vertices: ['الرؤوس', 'رأس']
+      };
+    }
+
+    function draw() {
+      if (!session || !dialog.open) return;
+      const w = plot.clientWidth, h = plot.clientHeight;
+      if (w < 1 || h < 1) return;
+      const ratio = Math.min(3, window.devicePixelRatio || 1);
+      const pixelsWide = Math.round(w * ratio), pixelsHigh = Math.round(h * ratio);
+      if (plot.width !== pixelsWide || plot.height !== pixelsHigh) {
+        plot.width = pixelsWide;
+        plot.height = pixelsHigh;
+      }
+      ctx.setTransform(plot.width / w, 0, 0, plot.height / h, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      scene = window.BoardSolidAnatomy.render(ctx, {
+        ...session.item, azimuth: session.azimuth, elevation: session.elevation,
+        x: 5, y: 4, w: w - 10, h: h - 8, axes: false, caption: false
+      }, {view: session.view, part: session.part, marked: [...session.marks[session.part]]});
+    }
+
+    function progress() {
+      const {part, marks, facts, item} = session;
+      const selected = marks[part];
+      const [plural] = labels()[part];
+      count.textContent = plural + ' المُحدّدة · ' + digits(selected.size) + ' من ' + digits(facts[part]);
+      reset.disabled = selected.size === 0;
+      numbers.querySelectorAll('button').forEach(button => {
+        const id = Number(button.dataset.bseId), marked = selected.has(id);
+        const name = window.BoardSolidAnatomy.name(item.kind, part, id);
+        button.setAttribute('aria-disabled', String(marked));
+        button.setAttribute('aria-label', marked ? name + '، تمّ عدّه' : name);
+        button.title = name;
+      });
+    }
+
+    function update() {
+      const {part, facts, item, view} = session;
+      const categories = labels(), [,noun] = categories[part];
+      buttons.forEach((button, index) => {
+        const key = parts[index];
+        button.textContent = categories[key][0] + ' ' + digits(facts[key]);
+        button.setAttribute('aria-pressed', String(part === key));
+      });
+      find('[data-bse-view-name]').textContent = (view === 'net' ? 'شبكة ' : '') + names[item.kind];
+      toggle.hidden = !facts.hasNet;
+      toggle.textContent = view === 'net' ? 'طيّ الشبكة' : 'فرد الشبكة';
+      plot.dataset.view = view;
+      plot.setAttribute('aria-label', (view === 'net' ? 'شبكة ' : 'مجسّم ') + names[item.kind] + '، عدّ ' + categories[part][0]);
+      help.textContent = facts[part] === 0
+        ? (part === 'vertices' ? 'عدد الرؤوس في هذا المجسّم صفر.' : 'عدد الحواف في هذا المجسّم صفر.')
+        : 'اضغط كل ' + noun + ' لعدّه مرة واحدة.' + (view === 'solid' ? ' اسحب المجسّم أو استخدم مفاتيح الأسهم لتدويره.' : '');
+      note.textContent = facts.note || '';
+      note.hidden = !facts.note;
+      alternative.hidden = !facts[part];
+      numbers.setAttribute('aria-label', 'اختيار ' + categories[part][0] + ' في ' + names[item.kind]);
+      numbers.replaceChildren();
+      for (let id = 0; id < facts[part]; id++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.bseId = String(id);
+        b.textContent = digits(id + 1);
+        numbers.append(b);
+      }
+      progress();
+      draw();
+    }
+
+    function mark(id) {
+      if (!session || !Number.isInteger(id) || id < 0 || id >= session.facts[session.part]) return;
+      const selected = session.marks[session.part];
+      if (selected.has(id)) return;
+      selected.add(id);
+      progress();
+      draw();
+    }
+
+    numbers.addEventListener('click', event => {
+      const button = event.target.closest('[data-bse-id]');
+      if (button) mark(Number(button.dataset.bseId));
+    });
+    reset.addEventListener('click', () => {
+      session.marks[session.part].clear();
+      progress();
+      draw();
+    });
+    toggle.addEventListener('click', () => {
+      if (!session?.facts.hasNet) return;
+      session.view = session.view === 'net' ? 'solid' : 'net';
+      pointer = null;
+      update();
+    });
+    function point(ev) {
+      const rect = plot.getBoundingClientRect();
+      return {x: (ev.clientX - rect.left) * plot.clientWidth / rect.width, y: (ev.clientY - rect.top) * plot.clientHeight / rect.height};
+    }
+    function orient(azimuth, elevation) {
+      session.azimuth = ((azimuth % 360) + 360) % 360;
+      session.elevation = clamp(elevation, -90, 90);
+      draw();
+    }
+    plot.addEventListener('pointerdown', ev => {
+      if (!session || pointer || ev.button !== 0) return;
+      ev.preventDefault();
+      plot.focus({preventScroll: true});
+      pointer = {id: ev.pointerId, start: point(ev), azimuth: session.azimuth, elevation: session.elevation, moved: false};
+      try { plot.setPointerCapture(ev.pointerId); } catch {}
+    });
+    function move(ev) {
+      if (!pointer || pointer.id !== ev.pointerId) return;
+      const p = point(ev), dx = p.x - pointer.start.x, dy = p.y - pointer.start.y;
+      if (Math.hypot(dx, dy) > 5) pointer.moved = true;
+      if (pointer.moved && session.view === 'solid') orient(pointer.azimuth + dx * .75, pointer.elevation - dy * .65);
+    }
+    plot.addEventListener('pointermove', move);
+    plot.addEventListener('pointerup', ev => {
+      if (!pointer || pointer.id !== ev.pointerId) return;
+      move(ev);
+      if (!pointer.moved && scene) {
+        const p = point(ev);
+        mark(scene.hit(p.x, p.y, ev.pointerType === 'touch' ? 12 : 7));
+      }
+      pointer = null;
+    });
+    for (const type of ['pointercancel','lostpointercapture']) plot.addEventListener(type, ev => {
+      if (pointer?.id === ev.pointerId) pointer = null;
+    });
+    plot.addEventListener('keydown', ev => {
+      if (!session || session.view !== 'solid') return;
+      const delta = {ArrowRight: [8,0], ArrowLeft: [-8,0], ArrowUp: [0,8], ArrowDown: [0,-8]}[ev.key];
+      if (!delta) return;
+      ev.preventDefault();
+      orient(session.azimuth + delta[0], session.elevation + delta[1]);
+    });
+    dialog.addEventListener('keydown', ev => ev.stopPropagation());
+    find('[data-bse-apply]').addEventListener('click', () => {
+      if (!session) return;
+      const {item, view, part, azimuth, elevation, marks} = session;
+      apply(item, {view, part, azimuth, elevation, marks: Object.fromEntries(parts.map(key => [key, [...marks[key]]]))});
+      dialog.close();
+    });
+    find('[data-bse-close]').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+      if (dialog.open) return;
+      pointer = null; scene = null; session = null;
+      if (!dialog.isConnected) return;
+      const target = returnFocus?.isConnected && returnFocus.getClientRects().length ? returnFocus : board;
+      target.focus({preventScroll: true});
+    });
+    const observer = new ResizeObserver(draw);
+    observer.observe(plot);
+    return {
+      open(item) {
+        if (item?.mode !== 'solid' || !Object.hasOwn(names,item.kind)) return;
+        const facts = window.BoardSolidAnatomy.info(item.kind);
+        returnFocus = document.activeElement;
+        pointer = null;
+        const stored = item.anatomy;
+        const marks = Object.fromEntries(parts.map(key => [key, new Set((stored?.marks?.[key] || [])
+          .filter(id => Number.isInteger(id) && id >= 0 && id < facts[key]))]));
+        session = {item, facts, view: facts.hasNet && stored?.view !== 'solid' ? 'net' : 'solid',
+          part: parts.includes(stored?.part) ? stored.part : 'faces', marks,
+          azimuth: item.azimuth ?? 35, elevation: item.elevation ?? 24};
+        find('[data-bse-title]').textContent = 'تفكيك ' + names[item.kind];
+        alternative.open = false;
+        if (!dialog.open) dialog.showModal();
+        update();
+        buttons[0].focus({preventScroll: true});
+      },
+      destroy() {
+        observer.disconnect();
+        session = null;
+        if (dialog.open) dialog.close();
+        dialog.remove();
+      }
+    };
+  }
+  window.BoardSolidExplorer = {attach};
+})();
+
+(() => {
+  'use strict';
+
+  const actions = [
+    ['color', 'تلوين', '<path d="m4 11 7-7 8 8-7 7-8-8Zm.5.5h14M8 2l5 5"/><path d="M20 14s-2 2.5-2 4a2 2 0 0 0 4 0c0-1.5-2-4-2-4Z"/>'],
+    ['rotate', 'تدوير', '<path d="m12 3 5 3-5 3-5-3 5-3ZM7 6v6l5 3 5-3V6m-5 3v6M4 12c-2.5 1-3 3-.7 4.5C6 18.6 12 19 17 18m4-1c1.7-1.2 1.6-3-.6-4M15 15l3.4 2.7-2.8 3.3"/>'],
+    ['dissect', 'تفكيك', '<path d="m12 2 4 3-4 3-4-3 4-3Zm-7 7 4 2v5l-4-2-2-3 2-2Zm14 0 2 2-2 3-4 2v-5l4-2ZM8 18l4-2 4 2-4 4-4-4Z"/>']
+  ];
+  const palette = [
+    ['أصفر ذهبي','#edb348'], ['مرجاني','#ed8973'], ['وردي','#ad3759'],
+    ['بنفسجي','#9274bb'], ['أزرق','#568cc0'], ['فيروزي','#6cbdba'],
+    ['أخضر','#287b67'], ['أبيض','#ffffff'], ['رمادي','#a5afab'], ['أسود','#263c38']
+  ];
+  const clamp = (n,min,max) => Math.max(min,Math.min(n,max));
+  const validColor = color => /^#[a-f\d]{6}$/i.test(color || '');
+  let serial = 0;
+
+  function attach({paper,canvas,applyColor,rotate,dissect}) {
+    const bar = document.createElement('div');
+    bar.className = 'bst-toolbar';
+    bar.dataset.wbSolidTools = '';
+    bar.dir = 'rtl';
+    bar.setAttribute('role','group');
+    bar.setAttribute('aria-label','أدوات المجسّم المحدّد');
+    bar.hidden = true;
+    const buttons = {};
+    for (const [action,label,path] of actions) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.wbSolidAction = action;
+      button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg><span>'+label+'</span>';
+      button.title = label+' المجسّم';
+      buttons[action] = button;
+      bar.append(button);
+    }
+    paper.append(bar);
+
+    const pop = document.createElement('section');
+    const id = 'wb-solid-colors-'+(++serial);
+    pop.className = 'bsf-popover bst-palette';
+    pop.dir = 'rtl';
+    pop.id = id;
+    pop.dataset.wbSolidPalette = '';
+    pop.setAttribute('role','dialog');
+    pop.setAttribute('aria-labelledby',id+'-title');
+    pop.hidden = true;
+    pop.innerHTML = '<div class="bsf-head"><strong id="'+id+'-title">لون المجسّم</strong><button type="button" data-wb-solid-close aria-label="إغلاق الألوان">×</button></div><div class="bsf-palette" role="group" aria-label="ألوان المجسّم"></div><div class="bsf-custom"><label><input type="color" data-wb-solid-custom><span>لون مخصّص</span></label><button type="button" data-wb-solid-apply>تطبيق</button></div>';
+    (paper.closest('#sb-interface') || document.body).append(pop);
+    buttons.color.setAttribute('aria-controls',id);
+    buttons.color.setAttribute('aria-haspopup','dialog');
+    buttons.color.setAttribute('aria-expanded','false');
+
+    const custom = pop.querySelector('[data-wb-solid-custom]');
+    const grid = pop.querySelector('.bsf-palette');
+    const swatches = palette.map(([name,color]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.wbSolidColor = color;
+      button.style.setProperty('--bsf-swatch',color);
+      button.setAttribute('aria-label',name);
+      button.title = name;
+      button.innerHTML = '<i aria-hidden="true"></i>';
+      grid.append(button);
+      return button;
+    });
+
+    let current = null, bounds = null, color = null;
+    function closeColors(focus = false) {
+      if (pop.hidden) return;
+      pop.hidden = true;
+      buttons.color.setAttribute('aria-expanded','false');
+      if (focus && !bar.hidden) buttons.color.focus({preventScroll:true});
+    }
+
+    function positionColors() {
+      if (pop.hidden) return;
+      const viewport=window.visualViewport;
+      const left=viewport?.offsetLeft || 0, top=viewport?.offsetTop || 0;
+      const width=viewport?.width || document.documentElement.clientWidth;
+      const height=viewport?.height || document.documentElement.clientHeight;
+      const gap=6;
+      pop.style.maxWidth = Math.max(1,width-2*gap)+'px';
+      pop.style.maxHeight = Math.max(1,height-2*gap)+'px';
+      const button = buttons.color.getBoundingClientRect(), row = bar.getBoundingClientRect();
+      const w=pop.offsetWidth, h=pop.offsetHeight;
+      const minY=top+gap,maxY=top+height-h-gap;
+      const above = row.top-h-gap;
+      let y=above>=minY?above:row.bottom+gap;
+      let x=button.right-w;
+      if (y>maxY && above<minY) {
+        if (row.left-w-gap>=left+gap) x=row.left-w-gap;
+        else if (row.right+w+gap<=left+width-gap) x=row.right+gap;
+        y=clamp(row.top-h/2,minY,maxY);
+      }
+      pop.style.left=Math.round(clamp(x,left+gap,left+width-w-gap))+'px';
+      pop.style.top=Math.round(clamp(y,minY,maxY))+'px';
+    }
+
+    function position() {
+      if (bar.hidden || !bounds) return;
+      const width=paper.clientWidth, height=paper.clientHeight;
+      if (!(width && height && canvas.width && canvas.height)) return;
+      bar.classList.toggle('bst-narrow',width<190);
+      const sx=width/canvas.width, sy=height/canvas.height;
+      const left=bounds.x*sx, top=bounds.y*sy, right=(bounds.x+bounds.w)*sx, bottom=(bounds.y+bounds.h)*sy;
+      const w=bar.offsetWidth,h=bar.offsetHeight,margin=3,gap=13;
+      const x=clamp((left+right-w)/2,margin,width-w-margin);
+      let y=top-h-gap;
+      if (y<margin) {
+        // Use the opposite edge at the top of the sheet. With a nearly page-sized selection,
+        // put the controls just inside its top edge, clear of the center and corner handles.
+        y=bottom+gap+h<=height-margin?bottom+gap:Math.max(top+gap,margin);
+      }
+      const transform='translate('+Math.round(x)+'px,'+Math.round(clamp(y,margin,height-h-margin))+'px)';
+      if (bar.style.transform!==transform) bar.style.transform=transform;
+      positionColors();
+    }
+    function sync(item,box,mode={}) {
+      if (!item || item.mode!=='solid' || !box) {
+        current=bounds=color=null;
+        closeColors();
+        bar.hidden=true;
+        return;
+      }
+      if (current!==item) closeColors();
+      current=item;
+      bounds=box;
+      bar.hidden=false;
+      const next=validColor(item.color)?item.color.toLowerCase():'#287b67';
+      if (color!==next) {
+        color=next; custom.value=next;
+        bar.style.setProperty('--bst-color',next);
+        for (const b of swatches) b.setAttribute('aria-pressed',String(b.dataset.wbSolidColor===next));
+      }
+      buttons.rotate.setAttribute('aria-pressed',String(Boolean(mode?.rotating)));
+      buttons.dissect.setAttribute('aria-pressed',String(Boolean(mode?.dissecting)));
+      position();
+    }
+    buttons.color.onclick = () => {
+      if (!current) return;
+      if (!pop.hidden) { closeColors(true);return; }
+      buttons.color.setAttribute('aria-expanded','true');
+      pop.hidden=false;custom.value=color;positionColors();
+      (swatches.find(button=>button.dataset.wbSolidColor===color) || swatches[0]).focus({preventScroll:true});
+    };
+    function choose(value) {
+      if (!current || pop.hidden || !validColor(value)) return;
+      closeColors(true);applyColor(value.toLowerCase());
+    }
+    grid.onclick = ev => {const b=ev.target.closest('[data-wb-solid-color]');if(b)choose(b.dataset.wbSolidColor);};
+    custom.onchange = () => choose(custom.value);
+    pop.querySelector('[data-wb-solid-apply]').onclick = () => choose(custom.value);
+    pop.querySelector('[data-wb-solid-close]').onclick = () => closeColors(true);
+    buttons.rotate.onclick = () => {if(current){closeColors();rotate();}};
+    buttons.dissect.onclick = () => {if(current){closeColors();dissect();}};
+
+    function outside(ev) {
+      if (!pop.hidden && !bar.contains(ev.target) && !pop.contains(ev.target)) closeColors();
+    }
+    function key(ev) {
+      // Toolbar activation must not run canvas deletion, nudge or undo shortcuts.
+      if (ev.key==='Escape' && !pop.hidden) {ev.preventDefault();closeColors(true);}
+      ev.stopPropagation();
+    }
+    for (const element of [bar,pop]) {
+      for (const type of ['pointerdown','pointerup','click']) element.addEventListener(type,ev=>ev.stopPropagation());
+      element.addEventListener('keydown',key);
+    }
+    document.addEventListener('pointerdown',outside,true);
+    document.addEventListener('focusin',outside,true);
+    window.addEventListener('resize',position);
+    window.visualViewport?.addEventListener('resize',positionColors);
+    window.visualViewport?.addEventListener('scroll',positionColors);
+    const observer=typeof ResizeObserver==='function'?new ResizeObserver(position):null;
+    observer?.observe(paper);
+    function destroy() {
+      observer?.disconnect();
+      document.removeEventListener('pointerdown',outside,true);document.removeEventListener('focusin',outside,true);
+      window.removeEventListener('resize',position);
+      window.visualViewport?.removeEventListener('resize',positionColors);
+      window.visualViewport?.removeEventListener('scroll',positionColors);
+      current=bounds=null;bar.remove();pop.remove();
+    }
+    return {sync,destroy};
+  }
+
+  window.BoardSolidTools={attach};
+})();
+
+(() => {
+  'use strict';
   const W=1200, H=(window.BoardSheetSize?.height ?? 640);
   const docs=new Map();
   const colors=[['#145e55','أخضر'],['#243a51','كحلي'],['#ad3759','وردي'],['#be5919','برتقالي'],['#64409a','بنفسجي'],['#c69306','ذهبي'],['#1d2422','أسود']];
@@ -4060,7 +4823,12 @@ License-Reference: /usr/share/common-licenses/GPL-3
       ctx.translate(pivot.x,pivot.y);ctx.rotate(item.angle*Math.PI/180);ctx.translate(-pivot.x,-pivot.y);
     }
     if(item.mode==='coordinatePlane')window.BoardCoordinates.draw(ctx,item);
-    else if(item.mode==='solid')window.BoardSolids.draw(ctx,item);
+    else if(item.mode==='solid'){
+      if(item.anatomy){
+        const {view,part,marks}=item.anatomy;
+        window.BoardSolidAnatomy.render(ctx,item,{view,part,marked:marks?.[part]||[]});
+      }else window.BoardSolids.draw(ctx,item);
+    }
     else if(item.mode==='graph')window.BoardGraphs.draw(ctx,item);
     else if(item.mode==='text'||item.mode==='fraction') window.BoardText.draw(ctx,item);
     else if(item.mode==='fractionModel')window.BoardFractions.draw(ctx,item);
@@ -4153,6 +4921,8 @@ License-Reference: /usr/share/common-licenses/GPL-3
     const base=cache.getContext('2d');
     let tool=doc.tool,selected=null,ignored=null,ghost=null,gesture=null,pointMove=false,closed=false,toolVersion=0;
     let previousTool='pen';
+    let orbitMode=false;
+    const orbitHint='اسحب المجسّم من داخله لتدويره، أو استخدم مفاتيح الأسهم. اضغط «تدوير» مرة أخرى للعودة إلى التحريك.';
     const isUtility=t=>t==='search'||t==='media';
     root.addEventListener('board:resume-drawing',()=>{if(isUtility(tool))switchTool(previousTool);});
     const textOf=t=>{hint.textContent=t||''};
@@ -4169,6 +4939,47 @@ License-Reference: /usr/share/common-licenses/GPL-3
         replace(selected,{...selected,fill:true,fillColor:color},true);
       }
     }});
+    const solidExplorer=window.BoardSolidExplorer.attach({paper,canvas,apply(item,state){
+      if(tool!=='select'||selected!==item||item.mode!=='solid')return;
+      const anatomy={view:state.view,part:state.part,marks:state.marks};
+      const regularView=anatomy.view==='solid'&&anatomy.part==='faces'&&
+        Object.values(anatomy.marks).every(ids=>ids.length===0);
+      const next={...item};
+      if(Number.isFinite(state.azimuth))next.azimuth=((Math.round(state.azimuth)+180)%360+360)%360-180;
+      if(Number.isFinite(state.elevation))next.elevation=state.elevation;
+      if(regularView)delete next.anatomy;
+      else next.anatomy=anatomy;
+      if(next.azimuth!==item.azimuth||next.elevation!==item.elevation||
+        JSON.stringify(next.anatomy)!==JSON.stringify(item.anatomy))replace(item,next,true);
+      textOf(anatomy.view==='net'?'تظهر شبكة المجسّم على السبورة. اضغط «تفكيك» لمتابعة العدّ أو لطيّ الشبكة.':'طُبِّق عرض المجسّم على السبورة.');
+    }});
+    const solidTools=window.BoardSolidTools.attach({paper,canvas,
+      applyColor(color){
+        if(tool!=='select'||selected?.mode!=='solid'||!/^#[a-f0-9]{6}$/i.test(color))return;
+        colorUI(color);
+        if(selected.color!==color)replace(selected,recolor(selected,color),true);
+      },
+      rotate(){
+        if(tool!=='select'||selected?.mode!=='solid')return;
+        orbitMode=!orbitMode;pointMove=false;
+        if(orbitMode&&selected.anatomy?.view==='net'){
+          replace(selected,{...selected,anatomy:{...selected.anatomy,view:'solid'}},true);
+        }
+        textOf(orbitMode?orbitHint:hints.select);
+        paint();canvas.focus({preventScroll:true});
+      },
+      dissect(){
+        if(tool!=='select'||selected?.mode!=='solid')return;
+        orbitMode=false;pointMove=false;textOf(hints.select);paint();
+        solidExplorer.open(selected);
+      }
+    });
+    function orbitSolid(item,yaw,pitch){
+      const oldYaw=item.azimuth??35,oldPitch=item.elevation??24;
+      const azimuth=((Math.round(oldYaw+yaw)+180)%360+360)%360-180;
+      const elevation=clamp(Math.round(oldPitch+pitch),-90,90);
+      return azimuth===oldYaw&&elevation===oldPitch?item:{...item,azimuth,elevation};
+    }
     function paint(){
       ctx.clearRect(0,0,W,H);ctx.drawImage(cache,0,0);if(ghost)render(ctx,ghost);
       const cur=tool==='select'?(ghost||selected):(tool==='table'&&selected?.mode==='table'?selected:null);
@@ -4180,6 +4991,10 @@ License-Reference: /usr/share/common-licenses/GPL-3
         ctx.restore();
       }
       shapeFill.sync(canFill(cur)?cur:null,box);
+      const solid=cur?.mode==='solid'?cur:null;
+      if(!solid)orbitMode=false;
+      if(tool==='select')canvas.style.cursor=orbitMode?(gesture?'grabbing':'grab'):'move';
+      solidTools.sync(solid,box,{rotating:orbitMode});
     }
     const deleteButton=find('[data-ct=delete]');
     const pickable=()=>inDrawingOrder().filter(item=>item.mode!=='erase');
@@ -4331,7 +5146,7 @@ License-Reference: /usr/share/common-licenses/GPL-3
       replace(selected,resized(selected,ratio,center,center));
     }
     function selectItem(item){
-      switchTool('select');selected=item;pointMove=false;
+      switchTool('select');selected=item;pointMove=false;orbitMode=false;
       const tint=item.mode==='group'?item.items[0]?.color:item.color;if(tint)colorUI(tint);
       refresh();
       textOf(item.mode==='media'?'اضغط أيقونة البطاقة لفتحها، أو اسحب البطاقة لتحريكها.':'العنصر المحدد: '+nameOf(item)+'. اسحب لتحريكه، أو اسحب مقبض الزاوية لتغيير حجمه.');
@@ -4460,11 +5275,16 @@ License-Reference: /usr/share/common-licenses/GPL-3
         const target=hit || topAt(p);
         if(selected && !(isCounter(selected)&&isCounter(target))){const cs=corners(handleBox(selected));handle=cs.findIndex(c=>hypot(c,p)<=12*factor());
           if(handle>=0)gesture.anchor=cs[(handle+2)%4]}
-        if(handle<0)selected=target || (ev.pointerType==='touch'?nearbyCounter(p):null);
+        if(handle<0){
+          const next=target || (ev.pointerType==='touch'?nearbyCounter(p):null);
+          if(next!==selected)orbitMode=false;
+          selected=next;
+        }
         if(!selected){gesture=null;textOf(hints.select);refresh();return}
         if(isCounter(selected))textOf('اسحب قطعة العدّ لتحريكها. افتح «إعدادات تحديد وتحريك» لتغيير لونها أو حجمها، أو اضغط «حذف المحدد».');
-        else textOf(hints.select);
+        else textOf(orbitMode?orbitHint:hints.select);
         gesture.item=selected;gesture.handle=handle;
+        gesture.orbit=orbitMode&&handle<0&&selected.mode==='solid';
         gesture.mediaControl=handle<0&&selected.mode==='media'&&window.BoardMedia.onControl(selected,p);
         const color=selected.mode==='group'?selected.items[0]?.color:selected.color;if(color)colorUI(color);
         ignored=selected;ghost=selected;refresh();canvas.focus({preventScroll:true});return;
@@ -4482,7 +5302,13 @@ License-Reference: /usr/share/common-licenses/GPL-3
       if(g.tool==='table'){table.move(p);return}
       if(g.tool==='select'){
         if(!g.changed)return;
-        ghost=g.handle>=0?resized(g.item,hypot(g.anchor,p)/Math.max(.1,hypot(g.anchor,g.start)),g.anchor,g.anchor):clampItem(transform(g.item,g.start,p));
+        if(g.orbit){
+          const yaw=(p.x-g.start.x)*180/Math.max(72*factor(),g.item.w);
+          const pitch=(g.start.y-p.y)*150/Math.max(60*factor(),g.item.h);
+          ghost=orbitSolid(g.item,yaw,pitch);
+        }else if(g.handle>=0){
+          ghost=resized(g.item,hypot(g.anchor,p)/Math.max(.1,hypot(g.anchor,g.start)),g.anchor,g.anchor);
+        }else ghost=clampItem(transform(g.item,g.start,p));
       }else if(g.tool==='shape'){
         let end=p;const a=g.start;
         if(doc.shape==='circle'||doc.shape==='square'){
@@ -4503,7 +5329,7 @@ License-Reference: /usr/share/common-licenses/GPL-3
       if(g.tool==='select'){
         const next=ghost;ignored=null;ghost=null;
         if(!cancelled&&g.changed&&next!==g.item){
-          replace(g.item,next);
+          replace(g.item,next,g.orbit);
         }else{
           refresh();
           if(!cancelled&&!g.changed&&g.mediaControl)media.open(g.item);
@@ -4530,6 +5356,11 @@ License-Reference: /usr/share/common-licenses/GPL-3
       if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='z'){ev.preventDefault();adjustHistory(ev.shiftKey);return}
       if(tool==='table'&&['Delete','Backspace'].includes(ev.key)&&table.deleteActive()){ev.preventDefault();return}
       if(tool==='select'&&selected){
+        if(orbitMode&&selected.mode==='solid'&&ev.target===canvas){
+          const delta={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowDown:[0,-10],ArrowUp:[0,10]}[ev.key];
+          if(delta){ev.preventDefault();replace(selected,orbitSolid(selected,...delta),true);return}
+          if(ev.key==='Escape'){ev.preventDefault();orbitMode=false;textOf(hints.select);paint();return}
+        }
         if(selected.mode==='media'&&ev.target===canvas&&['Enter',' '].includes(ev.key)){ev.preventDefault();media.open(selected);return}
         if(['Delete','Backspace'].includes(ev.key)){ev.preventDefault();selectAction('delete');return}
         const dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
@@ -4597,7 +5428,7 @@ License-Reference: /usr/share/common-licenses/GPL-3
     };
     colorUI(doc.color);settings();refresh();
     const observer=new ResizeObserver(()=>{if(!closed)paint()});observer.observe(canvas);
-    return ()=>{if(closed)return;finishLive(true);text.destroy();images.destroy();media.destroy();search.destroy();symbols.destroy();calculator.destroy();graphs.destroy();solids.destroy();coordinates.destroy();geometry.destroy();table.destroy();fractions.destroy();place.destroy();shapeFill.destroy();detachBackground();closed=true;observer.disconnect()};
+    return ()=>{if(closed)return;finishLive(true);text.destroy();images.destroy();media.destroy();search.destroy();symbols.destroy();calculator.destroy();graphs.destroy();solids.destroy();coordinates.destroy();geometry.destroy();table.destroy();fractions.destroy();place.destroy();shapeFill.destroy();solidTools.destroy();solidExplorer.destroy();detachBackground();closed=true;observer.disconnect()};
   }
   window.ExpandedBoard={markup,mount};
 })();
