@@ -423,6 +423,32 @@ dialog.bm-dialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:
 @media(pointer:coarse) {.sb-app .bst-toolbar button,.bst-toolbar button {min-height:42px}}
 @media print {.bst-toolbar,.bst-palette {display:none!important}}
 
+.bnl-editor{display:grid;gap:10px;min-width:0;color:#20473d;font:500 13px/1.5 var(--ui,Tahoma,sans-serif)}
+.bnl-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.sb-app .bnl-modes button,.bnl-modes button{border:1px solid #b8c9bb;background:#fffef9;color:#264e43;border-radius:7px;padding:4px;min-height:35px;font:inherit;cursor:pointer}
+.sb-app .bnl-modes button[aria-pressed=true],.bnl-modes button[aria-pressed=true]{background:#205c4e;color:white;border-color:#205c4e}
+.bnl-fields{display:flex;align-items:end;flex-wrap:wrap;gap:6px 9px}
+.bnl-field{flex:1 1 85px;min-width:0;display:grid;gap:2px;font-weight:700}
+.bnl-field:only-child{max-width:16em}
+.sb-app .bnl-field :is(input,select),.bnl-field :is(input,select){width:100%;min-width:0;min-height:35px;border:1px solid #adc2b4;border-radius:7px;background:#fffefd;color:#24493e;font:500 16px/1.4 var(--ui,Tahoma,sans-serif);padding:3px 7px}
+.bnl-field input{text-align:center}.bnl-field input[aria-invalid=true]{border-color:#a34849}
+.bnl-samples{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;min-height:35px;color:#426455}
+.bnl-fields:has([data-nl-field=rule]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.bnl-pattern-example{grid-column:1 / -1;min-height:0}
+.sb-app .bnl-samples button,.bnl-samples button{color:#214f43;background:#eef4e9;border:1px solid #c1d0be;padding:3px 6px;min-height:30px;min-width:34px;border-radius:6px;font:inherit;cursor:pointer}
+.sb-app .bnl-editor .bnl-preview,.bnl-preview{display:block;max-width:100%;width:100%;height:auto;aspect-ratio:8/3;touch-action:none;user-select:none;cursor:grab}
+.sb-app .bnl-editor .bnl-preview.bnl-dragging{cursor:grabbing}
+.bnl-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bnl-actions label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:700}
+.bnl-actions input{width:17px;height:17px;margin:0;accent-color:#205c4e}
+.sb-app .bnl-editor .bnl-submit,.bnl-submit{display:inline-flex;align-items:center;justify-content:center;border:1px solid #205c4e;background:#205c4e;color:white;min-height:35px;padding:4px 12px;border-radius:7px;font:700 13px/1.5 var(--ui,Tahoma,sans-serif);cursor:pointer}
+.bnl-submit:disabled{opacity:.55}
+.bnl-feedback{margin:0;color:#8d373d;font-size:13px}
+.bnl-editor [hidden]{display:none!important}
+.bnl-sr{position:absolute;display:block;width:1px;height:1px;padding:0;border:0;margin:-1px;clip-path:inset(50%);white-space:nowrap;overflow:hidden}
+.bnl-editor :is(button,input,select):focus-visible{outline:2px solid #b58033;outline-offset:2px}
+@media(max-width:480px){.bnl-editor{gap:7px}.bnl-modes{grid-template-columns:repeat(2,minmax(0,1fr))}.bnl-field{font-size:12px}}
+
 :root{--display:Amiri,"Noto Naskh Arabic",Georgia,serif;--ui:"Noto Arabic UI",Tahoma,Arial,sans-serif;--sb-ink:#173d35;--sb-deep:#123f3a;--sb-teal:#205d4d;--sb-gold:#e7c994;--sb-line:#bdcbbb;--sb-paper:#fffefa;direction:rtl;color-scheme:light;font-family:var(--ui);background:#e6ede4}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -4592,6 +4618,25 @@ License-Reference: /usr/share/common-licenses/GPL-3
   const validColor = color => /^#[a-f\d]{6}$/i.test(color || '');
   let serial = 0;
 
+  function positionSelectionToolbar(paper,canvas,bar,bounds) {
+    if (bar.hidden || !bounds) return;
+    const width=paper.clientWidth, height=paper.clientHeight;
+    if (!(width && height && canvas.width && canvas.height)) return;
+    bar.classList.toggle('bst-narrow',width<190);
+    const sx=width/canvas.width, sy=height/canvas.height;
+    const left=bounds.x*sx, top=bounds.y*sy, right=(bounds.x+bounds.w)*sx, bottom=(bounds.y+bounds.h)*sy;
+    const w=bar.offsetWidth,h=bar.offsetHeight,margin=3,gap=13;
+    const x=clamp((left+right-w)/2,margin,width-w-margin);
+    let y=top-h-gap;
+    if (y<margin) {
+      // Use the opposite edge at the top of the sheet. With a nearly page-sized selection,
+      // put the controls just inside its top edge, clear of the center and corner handles.
+      y=bottom+gap+h<=height-margin?bottom+gap:Math.max(top+gap,margin);
+    }
+    const transform='translate('+Math.round(x)+'px,'+Math.round(clamp(y,margin,height-h-margin))+'px)';
+    if (bar.style.transform!==transform) bar.style.transform=transform;
+  }
+
   function attach({paper,canvas,applyColor,rotate,dissect}) {
     const bar = document.createElement('div');
     bar.className = 'bst-toolbar';
@@ -4674,22 +4719,7 @@ License-Reference: /usr/share/common-licenses/GPL-3
     }
 
     function position() {
-      if (bar.hidden || !bounds) return;
-      const width=paper.clientWidth, height=paper.clientHeight;
-      if (!(width && height && canvas.width && canvas.height)) return;
-      bar.classList.toggle('bst-narrow',width<190);
-      const sx=width/canvas.width, sy=height/canvas.height;
-      const left=bounds.x*sx, top=bounds.y*sy, right=(bounds.x+bounds.w)*sx, bottom=(bounds.y+bounds.h)*sy;
-      const w=bar.offsetWidth,h=bar.offsetHeight,margin=3,gap=13;
-      const x=clamp((left+right-w)/2,margin,width-w-margin);
-      let y=top-h-gap;
-      if (y<margin) {
-        // Use the opposite edge at the top of the sheet. With a nearly page-sized selection,
-        // put the controls just inside its top edge, clear of the center and corner handles.
-        y=bottom+gap+h<=height-margin?bottom+gap:Math.max(top+gap,margin);
-      }
-      const transform='translate('+Math.round(x)+'px,'+Math.round(clamp(y,margin,height-h-margin))+'px)';
-      if (bar.style.transform!==transform) bar.style.transform=transform;
+      positionSelectionToolbar(paper,canvas,bar,bounds);
       positionColors();
     }
     function sync(item,box,mode={}) {
@@ -4761,7 +4791,758 @@ License-Reference: /usr/share/common-licenses/GPL-3
     return {sync,destroy};
   }
 
+  window.BoardSelectionToolbar={position:positionSelectionToolbar};
   window.BoardSolidTools={attach};
+})();
+
+(() => {
+  'use strict';
+  const LIMIT=1000000;
+  const MAX_DENOMINATOR=1000000;
+  const ar=s=>String(s).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]).replace(/\./g,'٫').replace(/-/g,'−');
+  const format=n=>Number.isFinite(n)?ar(Number(n.toPrecision(15)).toLocaleString('en-US',{useGrouping:false,maximumFractionDigits:15})):'';
+  const isolate=s=>'\u2066'+s+'\u2069';
+  const clean=n=>Number(n.toPrecision(15))||0;
+  const gcd=(a,b)=>b?gcd(b,a%b):(a<0n?-a:a);
+  function ratio(n,d){
+    const g=gcd(n,d);
+    return {n:n/g,d:d/g};
+  }
+  const number=q=>Number(q.n)/Number(q.d);
+  const compare=(a,b)=>Math.sign(Number(a.n*b.d-b.n*a.d));
+  const ratioLabel=q=>q.d===1n?ar(q.n):ar(q.n)+'⁄'+ar(q.d);
+  function readable(q,asFraction){
+    const value=number(q);
+    if(asFraction){
+      const full=ratioLabel(q);
+      if(full.length<=20)return full;
+      return '≈ '+compact(value);
+    }
+    if(q.d===1n)return ar(q.n);
+    // Finite decimal input produces a finite decimal product. Keep its exact digits
+    // when they fit a point label, otherwise identify the shorter label as approximate.
+    let scale=1n;
+    for(let places=1;places<=12;places++){
+      scale*=10n;
+      if(scale%q.d!==0n)continue;
+      const scaled=q.n*(scale/q.d),abs=scaled<0n?-scaled:scaled;
+      return ar((scaled<0n?'-':'')+String(abs/scale)+'.'+String(abs%scale).padStart(places,'0'));
+    }
+    return '≈ '+compact(value);
+  }
+  function compact(n){
+    if(Math.abs(n)>=.000001)return format(Number(n.toPrecision(8)));
+    const [coefficient,exponent]=n.toExponential(6).split('e');
+    return ar(Number(coefficient))+' × ١٠^('+ar(Number(exponent))+')';
+  }
+  function exact(raw){
+    if(raw==null)return null;
+    const ascii=String(raw).trim().replace(/[\u200e\u200f\u061c\u2066-\u2069]/g,'')
+      .replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776)
+      .replace(/[−–]/g,'-').replace(/٫/g,'.').replace(/[⁄∕]/g,'/').replace(/٬/g,',');
+    if(!ascii||ascii.length>40)return null;
+    const components=ascii.split('/').map(s=>s.trim());
+    if(components.length>2)return null;
+    function ungroup(s){
+      if(!s.includes(','))return s;
+      return /^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(s)?s.replace(/,/g,''):'';
+    }
+    const first=ungroup(components[0]);
+    let n,d,asFraction=components.length===2,label;
+    if(asFraction){
+      const second=ungroup(components[1]);
+      if(!/^[+-]?\d{1,13}$/.test(first)||!/^\+?\d{1,7}$/.test(second))return null;
+      n=BigInt(first);d=BigInt(second);
+      if(d===0n||d>BigInt(MAX_DENOMINATOR))return null;
+      label=ar(n)+'⁄'+ar(d);
+    }else{
+      if(!/^[+-]?(?:\d{1,8}(?:\.\d{0,6})?|\.\d{1,6})$/.test(first))return null;
+      const fraction=(first.split('.')[1]||'');
+      d=10n**BigInt(fraction.length);
+      n=BigInt(first.replace('.',''));
+      label=null;
+    }
+    const q=ratio(n,d);
+    if(q.n>BigInt(LIMIT)*q.d||q.n< -BigInt(LIMIT)*q.d)return null;
+    return {...q,grid:Number(d),asFraction,label:label??format(number(q))};
+  }
+  function parse(raw){const q=exact(raw);return q?number(q):null;}
+  function defaults(mode='compare'){
+    const choices={
+      compare:{mode:'compare',a:'3',b:'7'},
+      round:{mode:'round',value:'47',place:10},
+      pattern:{mode:'pattern',start:'2',step:'3',count:5},
+      fraction:{mode:'fraction',value:'3/8'}
+    };
+    return choices[mode]||choices.compare;
+  }
+  function failure(field,error){return {ok:false,field,error};}
+  const invalid=field=>failure(field,'اكتب عددًا صحيحًا أو عشريًا أو كسرًا بمقام موجب. الحدّ الأقصى للقيمة المطلقة مليون.');
+  const point=(key,q,label=q.label)=>({key,value:number(q),label,draggable:['a','b','value','start'].includes(key)});
+  function boundedGrid(a,b){
+    const x=BigInt(a),y=BigInt(b);
+    const common=Number(x*y/gcd(x,y));
+    return common<=MAX_DENOMINATOR?common:a;
+  }
+  const guide=(grid,asFraction=false)=>({grid,asFraction});
+  function ticks(min,max,step){
+    const count=Math.round((max-min)/step);
+    return Array.from({length:count+1},(_,i)=>{
+      const value=clean(min+i*step);
+      return {value,label:format(value)};
+    });
+  }
+  function axis(values,whole){
+    let min=Math.min(...values),max=Math.max(...values);
+    const span=max-min;
+    if(!span){
+      const pad=whole?Math.max(3,10**Math.floor(Math.log10(Math.max(1,Math.abs(min))))*.1):Math.max(.5,Math.abs(min)*.1);
+      min-=pad;max+=pad;
+    }else if(min>0&&min<=span*.8)min=0;
+    else if(max<0&&-max<=span*.8)max=0;
+    // Very close fractions can be ordered exactly even when both markers share a pixel.
+    // Keep their surrounding ticks legible and distinct at every supported magnitude.
+    const raw=Math.max((max-min)/8,1e-7),unit=10**Math.floor(Math.log10(raw));
+    const ladder=[1,2,5,10];
+    let tickStep=unit*(ladder.find(n=>n*unit>=raw)||10);
+    if(whole)tickStep=Math.max(1,tickStep);
+    const leftIndex=Math.floor(min/tickStep+1e-13)-1,rightIndex=Math.ceil(max/tickStep-1e-13)+1;
+    min=clean(leftIndex*tickStep);max=clean(rightIndex*tickStep);
+    return {min,max,tickStep,ticks:ticks(min,max,tickStep)};
+  }
+  function compareMode(c){
+    const a=exact(c.a),b=exact(c.b);
+    if(!a)return invalid('a');if(!b)return invalid('b');
+    const order=compare(a,b),values=[number(a),number(b)];
+    const relation=order<0?'<':order>0?'>':'=';
+    const result=isolate(a.label)+(order<0?' أصغر من ':order>0?' أكبر من ':' يساوي ')+isolate(b.label);
+    return {...axis(values,a.d===1n&&b.d===1n),points:[point('a',a),point('b',b)],relation,result,
+      drag:{a:guide(boundedGrid(a.grid,b.grid),a.asFraction||b.asFraction),
+        b:guide(boundedGrid(b.grid,a.grid),a.asFraction||b.asFraction)}};
+  }
+  function roundMode(c){
+    const q=exact(c.value),p=parse(c.place);
+    if(!q)return invalid('value');
+    if(![1,10,100,1000].includes(p))return failure('place','اختر الآحاد أو العشرات أو المئات أو الآلاف.');
+    const unit=BigInt(p),width=unit*q.d;
+    const floor=q.n>=0n?q.n/width:-((-q.n+width-1n)/width);
+    let lower=Number(floor*unit),upper=lower+p;
+    const twice=(q.n-floor*width)*2n,tie=twice===width;
+    const rounded=twice<width?lower:upper;
+    if(rounded===LIMIT&&number(q)===LIMIT){upper=LIMIT;lower=upper-p;}
+    const plain=a=>({value:a,label:format(a)});
+    const result=tie?tieMessage(q.label,format(lower),format(upper)):
+      isolate(q.label)+' يُقرَّب إلى '+isolate(format(rounded));
+    return {min:lower,max:upper,tickStep:p/10,ticks:ticks(lower,upper,p/10),
+      points:[point('value',q)],benchmarks:[plain(lower),plain(upper)],midpoint:lower+p/2,
+      rounded,roundedLabel:format(rounded),tie,result,drag:{value:guide(boundedGrid(q.grid,p===1?10:1),q.asFraction)}};
+  }
+  function tieMessage(value,lower,higher){
+    return isolate(value)+' في المنتصف بين '+isolate(lower)+' و'+isolate(higher)+'، فنختار '+isolate(higher);
+  }
+  function fractionMode(c){
+    const q=exact(c.value);
+    if(!q||q.n<0n||q.n>q.d)return failure('value','اكتب كسرًا بين ٠ و١، بمقام موجب، مثل ٣/٨.');
+    const quarters=4n*q.n;
+    const rounded=quarters<q.d ? 0 : quarters<3n*q.d ? 0.5 : 1;
+    const tie=quarters===q.d||quarters===3n*q.d;
+    const tickLabels=['٠','١⁄٤','١⁄٢','٣⁄٤','١'];
+    const axisTicks=tickLabels.map((label,i)=>({value:i/4,label}));
+    const benchmark=[axisTicks[0],axisTicks[2],axisTicks[4]],roundedLabel=tickLabels[rounded*4];
+    const isExact=compare(q,{n:BigInt(rounded*2),d:2n})===0;
+    const result=tie?tieMessage(q.label,tickLabels[rounded*4-2],roundedLabel):
+      isolate(q.label)+(isExact?' يساوي ':' أقرب إلى ')+isolate(roundedLabel);
+    return {min:0,max:1,tickStep:.25,ticks:axisTicks,points:[point('value',q)],benchmarks:benchmark,
+      rounded,roundedLabel,tie,result,drag:{value:guide(boundedGrid(q.grid,8),true)}};
+  }
+  function patternMode(c){
+    const start=exact(c.start),step=exact(c.step),count=parse(c.count);
+    if(!start)return invalid('start');if(!step)return invalid('step');
+    if(!Number.isInteger(count)||count<2||count>12)return failure('count','اختر عدد حدود من ٢ إلى ١٢.');
+    const rule=c.rule??'add',multiply=rule==='multiply';
+    if(!multiply&&rule!=='add')return failure('rule','اختر الجمع أو الضرب لقاعدة النمط.');
+    const asFraction=start.asFraction||step.asFraction;
+    const qs=[start],multipliers=[1];
+    for(let i=1;i<=count;i++){
+      const previous=qs[i-1];
+      const q=multiply?ratio(previous.n*step.n,previous.d*step.d):
+        ratio(start.n*step.d+BigInt(i)*step.n*start.d,start.d*step.d);
+      if(q.n>BigInt(LIMIT)*q.d||q.n< -BigInt(LIMIT)*q.d){
+        return failure('step','غيّر قاعدة النمط أو عدد الحدود حتى تبقى القيم ضمن مليون.');
+      }
+      qs.push(q);
+      if(multiply)multipliers.push(number(step)**i);
+    }
+    const points=qs.slice(0,count).map((q,i)=>point(i?'term'+i:'start',q,i?readable(q,asFraction):start.label));
+    const terms=points.map(p=>p.value),next=number(qs[count]),nextLabel=readable(qs[count],asFraction);
+    const stepValue=number(step),stepLabel=step.label;
+    const jumpLabel=multiply?'× '+(stepValue<0?'('+stepLabel+')':stepLabel):stepLabel;
+    const jumps=terms.slice(1).map((to,i)=>({from:terms[i],to,step:stepValue,label:jumpLabel}));
+    const grid=boundedGrid(start.grid,step.grid),delta=next-terms[0];
+    const startGuide=multiply?{...guide(grid,asFraction),multipliers}:{...guide(grid,asFraction),delta};
+    return {...axis([...terms,next],qs.every(q=>q.d===1n)),points,jumps,terms,next,nextLabel,rule,step:stepValue,stepLabel,
+      result:'الحدّ التالي '+isolate(nextLabel),drag:{start:startGuide}};
+  }
+  function analyze(c){
+    if(!c||typeof c!=='object')return failure('mode','اختر نشاط خط الأعداد.');
+    let view;
+    switch(c.mode){
+      case 'compare':view=compareMode(c);break;
+      case 'round':view=roundMode(c);break;
+      case 'fraction':view=fractionMode(c);break;
+      case 'pattern':view=patternMode(c);break;
+      default:return failure('mode','اختر نشاط خط الأعداد.');
+    }
+    return view.ok===false?view:{ok:true,mode:c.mode,jumps:[],...view};
+  }
+  function setPoint(config,key,value,bounds){
+    if(!Number.isFinite(value))return config;
+    const view=bounds?.drag?bounds:analyze(config);
+    const snap=view.drag?.[key];
+    if(!snap)return config;
+    const delta=snap.delta||0,low=Math.max(-LIMIT,bounds?.min??view.min),high=Math.min(LIMIT,bounds?.max??view.max);
+    let min=low-Math.min(0,delta),max=high-Math.max(0,delta);
+    // With negative factors the permitted start interval reverses on alternate terms.
+    for(const multiplier of snap.multipliers||[]){
+      if(multiplier===0)continue;
+      const a=low/multiplier,b=high/multiplier;
+      min=Math.max(min,Math.min(a,b));max=Math.min(max,Math.max(a,b));
+    }
+    const first=Math.ceil(min*snap.grid-1e-8),last=Math.floor(max*snap.grid+1e-8);
+    if(first>last)return config;
+    const index=Math.max(first,Math.min(last,Math.round(value*snap.grid)));
+    const q=ratio(BigInt(index),BigInt(snap.grid)),original=exact(config[key]);
+    if(original&&compare(q,original)===0)return config;
+    // Retain the denominator (or decimal place) so dragging past an integer does not
+    // silently switch eighths to whole-number steps on the next gesture.
+    let scalar;
+    if(snap.asFraction&&snap.grid>1){
+      const d=original?.asFraction&&BigInt(original.grid)%q.d===0n?original.grid:snap.grid;
+      scalar=String(q.n*(BigInt(d)/q.d))+'/'+d;
+    }else{
+      scalar=number(q).toFixed(Math.min(6,Math.ceil(Math.log10(snap.grid))));
+    }
+    return {...config,[key]:scalar};
+  }
+  window.BoardNumberMath={defaults,analyze,parse,format,setPoint};
+})();
+
+(() => {
+  'use strict';
+  const WIDTH=900, HEIGHT=336, LEFT=76, RIGHT=824, BASE=182;
+  const ink='#193f3b', muted='#55716a', accent='#b45a29', grid='#769089';
+  const wholePlaces={1:'عدد صحيح',10:'عشرة',100:'مئة',1000:'ألف'};
+  const font=(size,bold=true)=>(bold?'700 ':'500 ')+size+'px "Noto Arabic UI",Tahoma,Arial,sans-serif';
+  const numberFont=(size,bold=true)=>(bold?'700 ':'500 ')+size+'px "Noto Arabic UI",Tahoma,Arial,sans-serif';
+  const limit=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+  const near=(a,b,span)=>Math.abs(a-b)<=1e-9*Math.max(Number.MIN_VALUE,Math.abs(span));
+  const isolated=text=>String(text).replace(/[−+\-]?[٠-٩۰-۹\d]+(?:[./⁄٫٬][٠-٩۰-۹\d]+)*/g,n=>'\u2066'+n+'\u2069');
+
+  function framing(item) {
+    const scale=Math.min(item.w/WIDTH,item.h/HEIGHT);
+    return {scale,left:item.x+(item.w-WIDTH*scale)/2,top:item.y+(item.h-HEIGHT*scale)/2};
+  }
+  function keepAxis(analysis) {
+    if(!analysis||!(analysis.max>analysis.min)||!Array.isArray(analysis.ticks))return null;
+    const {mode,min,max,tickStep,ticks,benchmarks,drag}=analysis;
+    return {mode,min,max,tickStep,ticks,benchmarks,drag};
+  }
+  function axisFor(item) {
+    const data=window.BoardNumberMath.analyze(item.config);
+    const stored=item.axis?.mode===data.mode?keepAxis(item.axis):null;
+    return data.ok&&stored?{...data,...stored}:data;
+  }
+  function setup(item,frozen) {
+    const data=axisFor(item);
+    if(!data.ok)return null;
+    const axis=frozen?.mode===data.mode&&frozen.max>frozen.min?frozen:data;
+    const frame=framing(item),span=axis.max-axis.min;
+    if(!(frame.scale>0&&span>0))return null;
+    const position=value=>LEFT+(value-axis.min)/span*(RIGHT-LEFT);
+    const movable=data.points.filter(p=>p.draggable!==false&&['a','b','value','start'].includes(p.key));
+    const cramped=data.mode==='compare'&&movable.length===2&&Math.abs(position(movable[0].value)-position(movable[1].value))<155;
+    const markers=movable.map((p,index)=>{
+      const x=position(p.value);
+      const y=data.mode==='pattern'?BASE:cramped?(index===0?100:157):133;
+      return {...p,x,y,side:cramped?(index===0?-1:1):0};
+    });
+    return {data,axis,frame,position,markers,cramped};
+  }
+  function roundBox(ctx,x,y,w,h,r) {
+    r=Math.min(r,w/2,h/2);ctx.beginPath();
+    ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+    ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);
+    ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+  }
+  function segment(ctx,x,y,x2,y2,color,width) {
+    ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=width;
+    ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();
+  }
+  function circle(ctx,x,y,r,fill,stroke,width=2) {
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+    if(fill){ctx.fillStyle=fill;ctx.fill();}
+    if(stroke){ctx.lineWidth=width;ctx.strokeStyle=stroke;ctx.stroke();}
+  }
+  function arrowHead(ctx,x,y,angle,color,length=10) {
+    ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+    ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-length,-length*.48);
+    ctx.lineTo(-length,length*.48);ctx.closePath();ctx.fill();ctx.restore();
+  }
+  function label(ctx,text,x,y,size,color,bold=true,maxWidth=WIDTH-70) {
+    ctx.font=font(size,bold);ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
+    ctx.fillStyle=color;ctx.fillText(isolated(text),x,y,maxWidth);
+  }
+  function numeral(ctx,text,x,y,size,color,maxWidth,bold=true) {
+    ctx.font=numberFont(size,bold);ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='ltr';
+    ctx.fillStyle=color;
+    const fraction=String(text).split('⁄');
+    if(fraction.length===2){
+      ctx.font=numberFont(size*.93,bold);
+      const width=Math.min(maxWidth,Math.max(ctx.measureText(fraction[0]).width,ctx.measureText(fraction[1]).width)+6);
+      ctx.fillText(fraction[0],x,y-size*.48,maxWidth);
+      segment(ctx,x-width/2,y,x+width/2,y,color,Math.max(1.3,size*.052));
+      ctx.fillText(fraction[1],x,y+size*.48,maxWidth);
+    }else ctx.fillText(String(text),x,y,maxWidth);
+  }
+  function theme(color) {
+    if(!/^#[0-9a-f]{6}$/i.test(color||''))color='#17685f';
+    const v=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
+    const mix=(target,ratio)=>'rgb('+v.map(n=>Math.round(n*(1-ratio)+target*ratio)).join(',')+')';
+    return {color,dark:mix(11,.40),light:mix(255,.87)};
+  }
+  function markerBox(p) {
+    const parts=String(p.label).split('⁄'),fraction=parts.length===2;
+    const w=limit(Math.max(...parts.map(v=>v.length))*17+26,49,144),h=fraction?59:40;
+    const x=p.side<0?p.x-17-w:p.side>0?p.x+17:p.x-w/2;
+    return {x:limit(x,13,WIDTH-w-13),y:p.side?p.y-h/2:p.y-h-11,w,h};
+  }
+  function drawMarker(ctx,p,primary) {
+    const tone=p.key==='b'?theme(accent):primary;
+    segment(ctx,p.x,p.y,p.x,BASE,tone.dark,2.7);
+    circle(ctx,p.x,BASE,4,tone.dark);
+    const box=markerBox(p);
+    roundBox(ctx,box.x,box.y,box.w,box.h,10);ctx.fillStyle=tone.light;ctx.fill();
+    numeral(ctx,p.label,box.x+box.w/2,box.y+box.h/2,27,tone.dark,box.w-10);
+    circle(ctx,p.x,p.y,11,tone.color,tone.dark,2.5);circle(ctx,p.x,p.y,3.5,'#fffefa',tone.dark,1);
+  }
+  function graphTicks(ctx,state,showAnswer) {
+    const {axis,data,position}=state,span=axis.max-axis.min,a=data.mode==='pattern';
+    const entries=[];
+    function add(value,text,priority,bold) {
+      const other=entries.find(t=>near(t.value,value,span));
+      if(other&&other.priority>=priority)return;
+      const entry={value,label:text,x:position(value),priority,bold};
+      if(entry.x<LEFT-.1||entry.x>RIGHT+.1)return;
+      if(other)Object.assign(other,entry);else entries.push(entry);
+    }
+    axis.ticks.forEach(t=>add(t.value,t.label,near(t.value,0,span)?2:1,false));
+    // The endpoints and midpoint remain visible even while the proposed answer is hidden.
+    if(data.mode==='fraction'||data.mode==='round'){
+      for(const b of axis.benchmarks||[])add(b.value,b.label,4,true);
+    }
+    if(a){
+      for(const p of data.points)add(p.value,p.label,5,true);
+      if(showAnswer)add(data.next,data.nextLabel,6,true);
+    }
+    for(const t of entries){
+      const height=t.priority>=4?12:7;
+      segment(ctx,t.x,BASE-height,t.x,BASE+height,t.bold?ink:grid,t.bold?3.4:2.1);
+    }
+    const placed=[];
+    entries.sort((a,b)=>b.priority-a.priority||a.x-b.x);
+    for(const t of entries){
+      const size=t.bold?28:25;ctx.font=numberFont(size,t.bold);
+      const width=Math.min(115,ctx.measureText(String(t.label)).width+5);
+      if(placed.some(p=>Math.abs(p.x-t.x)<(p.w+width)/2+8))continue;
+      placed.push({x:t.x,w:width});
+      numeral(ctx,t.label,t.x,BASE+39,size,t.bold?ink:muted,Math.min(120,2*Math.min(t.x-9,WIDTH-t.x-9)),t.bold);
+    }
+  }
+  function jump(ctx,x1,x2,tone,dashed=false) {
+    const width=x2-x1;
+    if(Math.abs(width)<1)return;
+    const a=x1,b=x2,y=BASE-12,top=y-limit(Math.abs(width)*.39,41,104);
+    ctx.save();ctx.strokeStyle=tone;ctx.lineWidth=3.4;
+    if(dashed)ctx.setLineDash([9,7]);
+    ctx.beginPath();ctx.moveTo(a,y);ctx.quadraticCurveTo((a+b)/2,top,b,y);ctx.stroke();
+    arrowHead(ctx,b,y,Math.atan2(y-top,width/2),tone,10);
+    ctx.restore();
+  }
+  function repeatedJump(ctx,x,tone) {
+    const y=BASE-13;
+    ctx.beginPath();ctx.moveTo(x-4,y);ctx.bezierCurveTo(x-65,y-49,x+65,y-49,x+4,y);
+    ctx.lineWidth=3.5;ctx.strokeStyle=tone;ctx.stroke();arrowHead(ctx,x+4,y,2.35,tone,10);
+  }
+  function stepLabel(ctx,value,sign,x,y,tone){
+    if(sign&&String(value).includes('⁄')){
+      ctx.font=numberFont(26);
+      const w=Math.min(72,Math.max(...String(value).split('⁄').map(part=>ctx.measureText(part).width))+8);
+      numeral(ctx,sign,x-w/2-5,y,26,tone,24);
+      numeral(ctx,value,x+9,y,24,tone,w);
+    }else numeral(ctx,sign+value,x,y,29,tone,128);
+  }
+  function pattern(ctx,s,answer,tone) {
+    const {data,position,markers}=s,first=data.points[0];
+    const startX=position(first.value);
+    const loops=new Set();
+    for(const j of data.jumps){
+      if(j.from!==j.to)jump(ctx,position(j.from),position(j.to),tone.dark);
+      else if(!loops.has(j.from)){repeatedJump(ctx,position(j.from),tone.dark);loops.add(j.from);}
+    }
+    if(answer)jump(ctx,position(data.points[data.points.length-1].value),position(data.next),accent,true);
+    if(data.stepLabel){
+      const center=data.jumps.length?(position(data.jumps[0].from)+position(data.jumps[0].to))/2:startX;
+      const multiply=data.rule==='multiply';
+      const sign=multiply?'×':data.step>0?'+':'';
+      stepLabel(ctx,data.stepLabel,sign,multiply?120:limit(center,85,WIDTH-85),multiply?35:104,tone.dark);
+    }
+    if(data.rule==='multiply'){
+      // Keep the classroom reading order even when rapid growth or alternating signs
+      // cluster several plotted points. The axis itself stays uniformly spaced.
+      const parts=data.points.map(p=>p.label).concat(answer?data.nextLabel:'؟');
+      ctx.font=numberFont(24);ctx.direction='ltr';
+      const widths=parts.map(s=>ctx.measureText(String(s)).width),gap=23;
+      const total=widths.reduce((a,b)=>a+b,0)+gap*(parts.length-1);
+      const shrink=Math.min(1,(WIDTH-70)/total);
+      let cursor=(WIDTH-total*shrink)/2;
+      parts.forEach((s,i)=>{
+        const w=widths[i]*shrink;
+        ctx.fillStyle=i===parts.length-1?accent:ink;ctx.font=numberFont(24);
+        ctx.textBaseline='middle';ctx.textAlign='center';ctx.direction='ltr';
+        ctx.fillText(String(s),cursor+w/2,72,w);
+        cursor+=w;
+        if(i<parts.length-1){ctx.fillStyle=muted;ctx.fillText('،',cursor+gap*shrink/2,72);cursor+=gap*shrink;}
+      });
+    }
+    for(const p of data.points)circle(ctx,position(p.value),BASE,6,tone.color,tone.dark,2);
+    if(answer)circle(ctx,position(data.next),BASE,8,'#fffaf1',accent,3.5);
+    for(const p of markers){circle(ctx,p.x,p.y,11,tone.color,tone.dark,2.5);circle(ctx,p.x,p.y,3.5,'white',tone.dark,1);}
+  }
+  function draw(ctx,item,options={}) {
+    const s=setup(item,options?.axis);if(!s)return;
+    const {frame,data,position,markers}=s,tone=theme(item.color),answer=item.showAnswer!==false;
+    const title={compare:'مقارنة عددين',round:'التقريب إلى أقرب '+(wholePlaces[item.config.place]||''),fraction:'تقريب الكسور',pattern:'النمط العددي'}[data.mode];
+    ctx.save();ctx.translate(frame.left,frame.top);ctx.scale(frame.scale,frame.scale);
+    ctx.lineCap='round';ctx.lineJoin='round';
+    roundBox(ctx,2,2,WIDTH-4,HEIGHT-4,20);ctx.fillStyle='#fffefa';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#b4c9bd';ctx.stroke();ctx.clip();
+    label(ctx,title,WIDTH/2,35,31,ink);
+    segment(ctx,LEFT-37,BASE,RIGHT+37,BASE,ink,3.5);
+    arrowHead(ctx,LEFT-41,BASE,Math.PI,ink,13);arrowHead(ctx,RIGHT+41,BASE,0,ink,13);
+    graphTicks(ctx,s,answer);
+    if(data.mode==='pattern')pattern(ctx,s,answer,tone);
+    else{
+      if((data.mode==='round'||data.mode==='fraction')&&answer){
+        const a=position(markers[0].value),b=position(data.rounded);
+        if(b>=LEFT-1&&b<=RIGHT+1){
+          jump(ctx,a,b,accent,true);
+          circle(ctx,b,BASE,10,'#fffaf0',accent,3.5);
+        }
+      }
+      for(const p of markers)drawMarker(ctx,p,tone);
+    }
+    const prompt={compare:'قارن بين العددين.',round:'ما العدد التقريبي؟',fraction:'أيّ العلامات الثلاث أقرب إلى الكسر؟',pattern:'ما الحدّ التالي؟'};
+    roundBox(ctx,23,256,WIDTH-46,62,13);ctx.fillStyle=answer?tone.light:'#f0f3ef';ctx.fill();
+    if(data.mode==='compare'){
+      numeral(ctx,data.points[0].label,120,286,27,tone.dark,126);
+      numeral(ctx,answer?data.relation:'؟',216,286,35,ink,52);
+      numeral(ctx,data.points[1].label,313,286,27,theme(accent).dark,126);
+      segment(ctx,407,268,407,307,'#b5c8bc',1.6);
+      label(ctx,answer?data.result:prompt.compare,645,285,29,answer?tone.dark:muted,true,424);
+    }else label(ctx,answer?data.result:prompt[data.mode],WIDTH/2,285,30,answer?tone.dark:muted,true,WIDTH-90);
+    ctx.restore();
+  }
+  function markerPosition(item,key,axis) {
+    const s=setup(item,axis);if(!s)return null;
+    const p=s.markers.find(m=>m.key===key);if(!p)return null;
+    return {x:s.frame.left+p.x*s.frame.scale,y:s.frame.top+p.y*s.frame.scale};
+  }
+  function valueAt(item,x,axis) {
+    const s=setup(item,axis);if(!s)return null;
+    const coord=(x-s.frame.left)/s.frame.scale;
+    return s.axis.min+limit((coord-LEFT)/(RIGHT-LEFT),0,1)*(s.axis.max-s.axis.min);
+  }
+  function hitMarker(item,point,tolerance=0,axis) {
+    const s=setup(item,axis);if(!s)return null;
+    const x=(point.x-s.frame.left)/s.frame.scale,y=(point.y-s.frame.top)/s.frame.scale;
+    const r=Math.max(14,tolerance/s.frame.scale),targets=[];
+    for(const p of s.markers){
+      const d=Math.hypot(x-p.x,y-p.y);
+      if(d<=r)targets.push({key:p.key,d});
+      else if(s.data.mode!=='pattern'){
+        const b=markerBox(p);
+        if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)
+          targets.push({key:p.key,d:Math.hypot(x-b.x-b.w/2,y-b.y-b.h/2)*.5});
+      }
+    }
+    targets.sort((a,b)=>a.d-b.d);
+    return targets[0]?.key||null;
+  }
+  window.BoardNumberDraw={draw,hitMarker,valueAt,markerPosition,axisFor,keepAxis};
+})();
+
+(() => {
+  'use strict';
+
+  const MODE_LABELS = {
+    compare: 'مقارنة عددين', round: 'تقريب عدد', pattern: 'نمط عددي', fraction: 'تقريب كسر'
+  };
+  const FIELD_LABELS = {
+    a: 'العدد الأول', b: 'العدد الثاني', value: 'العدد', place: 'التقريب إلى',
+    rule: 'قاعدة النمط', start: 'أول حدّ', step: 'مقدار القفزة', count: 'عدد الحدود المعطاة'
+  };
+  const FIELDS = {
+    compare: ['a', 'b'], round: ['value', 'place'], pattern: ['rule','start', 'step', 'count'],
+    fraction: ['value']
+  };
+  const PLACE_LABELS = {
+    1: 'أقرب عدد صحيح', 10: 'أقرب عشرة', 100: 'أقرب مئة', 1000: 'أقرب ألف'
+  };
+  const RULE_LABELS = {add:'قفزات بالجمع',multiply:'الضرب في عدد ثابت'};
+  const NATURAL_SIZE = {x: 70, y: 121, w: 1060, h: 398};
+  const PREVIEW_SIZE = {x: 0, y: 0, w: 960, h: 360};
+  const toArabic = v => String(v).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]).replace(/\./g,'٫').replace(/-/g,'−');
+
+  function attach(api) {
+    const math = window.BoardNumberMath;
+    const painter = window.BoardNumberDraw;
+    const ui = document.createElement('form');
+    ui.className = 'bnl-editor';
+    ui.dir = 'rtl';
+    ui.noValidate = true;
+    ui.setAttribute('aria-label', 'إعدادات خط الأعداد');
+    ui.innerHTML =
+      '<div class="bnl-modes" role="group" aria-label="نشاط خط الأعداد"></div>' +
+      '<div class="bnl-fields"></div>' +
+      '<canvas class="bnl-preview" width="960" height="360" data-nl-preview role="img"></canvas>' +
+      '<p class="bnl-feedback" role="alert" data-nl-error hidden></p>' +
+      '<div class="bnl-actions"><label><input type="checkbox" data-nl-answer> إظهار الحل</label>' +
+        '<button type="submit" class="bnl-submit" data-nl-submit></button></div>' +
+      '<span class="bnl-sr" data-nl-announcement aria-live="polite"></span>';
+
+    const modes = ui.querySelector('.bnl-modes');
+    const fields = ui.querySelector('.bnl-fields');
+    const preview = ui.querySelector('[data-nl-preview]');
+    const ctx = preview.getContext('2d');
+    const error = ui.querySelector('[data-nl-error]');
+    const answer = ui.querySelector('[data-nl-answer]');
+    const submit = ui.querySelector('[data-nl-submit]');
+    const announcement = ui.querySelector('[data-nl-announcement]');
+    const drafts = new Map();
+    const stepsByRule = {add:math.defaults('pattern').step,multiply:'2'};
+    const inputs = new Map();
+    let config = math.defaults('compare');
+    let original = null;
+    let showAnswer = true;
+    let color = '#145e55';
+    let drag = null;
+    let storedAxis = null;
+
+    function boardItem(frame) {
+      const item = {...frame, mode: 'numberLine', color, config: {...config}, showAnswer};
+      if (storedAxis) item.axis = storedAxis;
+      else delete item.axis;
+      return item;
+    }
+
+    function paint() {
+      const model = math.analyze(config);
+      submit.disabled = !model.ok;
+      error.hidden = model.ok;
+      error.textContent = model.ok ? '' : model.error;
+      for (const [name, control] of inputs) {
+        control.setAttribute('aria-invalid', String(!model.ok && model.field === name));
+      }
+      ctx.clearRect(0,0,preview.width,preview.height);
+      preview.hidden = !model.ok;
+      if (!model.ok) {
+        announcement.textContent = '';
+        return;
+      }
+      const title = MODE_LABELS[config.mode];
+      preview.setAttribute('aria-label', title + (showAnswer ? '، ' + model.result : ' على خط الأعداد'));
+      announcement.textContent = showAnswer ? model.result : '';
+      painter.draw(ctx, boardItem(PREVIEW_SIZE), {axis: drag?.axis});
+    }
+
+    function loadControlValues() {
+      for (const [name, control] of inputs) {
+        const value = name==='rule' ? config.rule||'add' : config[name];
+        control.value = control.tagName === 'SELECT' ? String(value) : toArabic(value);
+      }
+    }
+
+    function makeField(name) {
+      const label = document.createElement('label');
+      label.className = 'bnl-field';
+      const title = document.createElement('span');
+      title.textContent = FIELD_LABELS[name];
+      if(config.mode==='fraction'&&name==='value')title.textContent='الكسر';
+      if(config.rule==='multiply'&&name==='step')title.textContent='عامل الضرب';
+      const list = name === 'place' || name === 'count' || name === 'rule';
+      const control = document.createElement(list ? 'select' : 'input');
+      control.dataset.nlField = name;
+      if (list) {
+        if(name==='rule'){
+          for(const [value,label] of Object.entries(RULE_LABELS))control.add(new Option(label,value));
+        }else{
+          const values = name === 'place' ? [1,10,100,1000] : Array.from({length:11},(_,i)=>i+2);
+          for (const v of values) control.add(new Option(name==='place'?PLACE_LABELS[v]:toArabic(v),String(v)));
+        }
+      } else {
+        control.type = 'text';
+        control.dir = 'ltr';
+        control.autocomplete = 'off';
+        control.spellcheck = false;
+        control.maxLength = 48;
+        if (config.mode === 'fraction') control.placeholder = '٣/٨';
+      }
+      control.addEventListener(list ? 'change' : 'input', () => {
+        drag = null;storedAxis = null;
+        if(name==='rule'){
+          stepsByRule[config.rule||'add']=config.step;
+          config={...config,rule:control.value,step:stepsByRule[control.value]};
+          syncForm();inputs.get('rule').focus({preventScroll:true});return;
+        }
+        config = {...config, [name]: list ? Number(control.value) : control.value};
+        paint();
+      });
+      inputs.set(name,control);
+      label.append(title,control);
+      fields.append(label);
+    }
+
+    function syncForm() {
+      drag = null;
+      fields.replaceChildren();
+      inputs.clear();
+      for (const name of FIELDS[config.mode]) makeField(name);
+      if (config.mode === 'pattern') {
+        const samples=document.createElement('div');samples.className='bnl-samples bnl-pattern-example';
+        const button=document.createElement('button');button.type='button';button.dataset.nlExample='double';
+        button.textContent='مثال التضاعف (٢، ٤، ٨)';
+        button.onclick=()=>{
+          stepsByRule[config.rule||'add']=config.step;
+          config={mode:'pattern',rule:'multiply',start:'2',step:'2',count:3};
+          storedAxis=null;syncForm();
+        };
+        samples.append(button);fields.append(samples);
+      }
+      if (config.mode === 'fraction') {
+        const samples = document.createElement('div');
+        samples.className = 'bnl-samples';
+        samples.setAttribute('role','group');
+        samples.setAttribute('aria-label','كسور للتجربة');
+        const caption = document.createElement('span');caption.textContent='جرّب';
+        samples.append(caption);
+        for (const value of ['1/8','3/8','7/8']) {
+          const button = document.createElement('button');
+          button.type='button';button.dir='ltr';button.dataset.nlExample=value;
+          button.textContent=toArabic(value);
+          button.onclick=()=>{storedAxis=null;config={...config,value};loadControlValues();paint();};
+          samples.append(button);
+        }
+        fields.append(samples);
+      }
+      for (const b of modes.children) b.setAttribute('aria-pressed', String(b.dataset.nlMode === config.mode));
+      answer.checked = showAnswer;
+      submit.textContent = original ? 'تحديث خط الأعداد' : 'إدراج خط الأعداد';
+      loadControlValues();
+      paint();
+    }
+
+    for (const [name, label] of Object.entries(MODE_LABELS)) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.nlMode = name;
+      button.textContent = label;
+      button.onclick = () => {
+        if (config.mode === name) return;
+        storedAxis = null;
+        drafts.set(config.mode,config);
+        config = {...(drafts.get(name) || math.defaults(name))};
+        syncForm();
+      };
+      modes.append(button);
+    }
+    answer.addEventListener('change', () => { showAnswer = answer.checked; paint(); });
+
+    function position(ev) {
+      const rect = preview.getBoundingClientRect();
+      return {x:(ev.clientX-rect.left)*preview.width/rect.width,
+              y:(ev.clientY-rect.top)*preview.height/rect.height};
+    }
+    preview.addEventListener('pointerdown', ev => {
+      if (ev.button!==0 || drag) return;
+      const axis = painter.axisFor(boardItem(PREVIEW_SIZE));
+      if (!axis.ok) return;
+      const tolerance = (ev.pointerType==='touch'?14:9)*preview.width/Math.max(1,preview.getBoundingClientRect().width);
+      const key = painter.hitMarker(boardItem(PREVIEW_SIZE), position(ev), tolerance, axis);
+      if (!key) return;
+      ev.preventDefault();
+      drag = {key, id:ev.pointerId, axis, before:config, startX:ev.clientX, moved:false};
+      try { preview.setPointerCapture(ev.pointerId); } catch {}
+      preview.classList.add('bnl-dragging');
+    });
+    function updateDrag(ev) {
+      if (!drag || ev.pointerId!==drag.id) return;
+      if (!drag.moved && Math.abs(ev.clientX-drag.startX)<2) return;
+      drag.moved = true;
+      const value = painter.valueAt(boardItem(PREVIEW_SIZE),position(ev).x,drag.axis);
+      const next = math.setPoint(drag.before,drag.key,value,drag.axis);
+      if (!next || !math.analyze(next).ok) return;
+      config = next;
+      loadControlValues();
+      paint();
+    }
+    preview.addEventListener('pointermove', updateDrag);
+    function endDrag(ev) {
+      if (!drag || ev.pointerId!==drag.id) return;
+      if (ev.type==='pointerup') {
+        updateDrag(ev);
+        if (drag.moved) storedAxis = painter.keepAxis(drag.axis);
+      }
+      else config = drag.before;
+      drag = null;
+      preview.classList.remove('bnl-dragging');
+      loadControlValues();
+      paint();
+    }
+    for (const kind of ['pointerup','pointercancel','lostpointercapture']) preview.addEventListener(kind,endDrag);
+
+    ui.addEventListener('submit', ev => {
+      ev.preventDefault();
+      const model = math.analyze(config);
+      if (!model.ok) {
+        paint();inputs.get(model.field)?.focus();return;
+      }
+      const old = original;
+      const item = boardItem(old || NATURAL_SIZE);
+      original = null;
+      api.place(item,old);
+    });
+
+    function mount() {
+      if (ui.parentElement!==api.panel) api.panel.replaceChildren(ui);
+      syncForm();
+    }
+    return {
+      settings() {
+        original = null;storedAxis = null;color = api.color();
+        mount();
+        api.setHint('اختر نشاطًا، واضبط قيمه، ثم أدرج خط الأعداد على السبورة.');
+      },
+      edit(item) {
+        original = item;storedAxis = item.axis || null;color = item.color || api.color();
+        config = {...item.config};showAnswer = item.showAnswer!==false;
+        mount();
+        inputs.values().next().value?.focus({preventScroll:true});
+      },
+      setColor(value) {color=value;if(ui.parentElement===api.panel)paint();},
+      destroy() {drag=null;ui.remove();}
+    };
+  }
+  window.BoardNumberLine = {attach};
 })();
 
 (() => {
@@ -4769,9 +5550,10 @@ License-Reference: /usr/share/common-licenses/GPL-3
   const W=1200, H=(window.BoardSheetSize?.height ?? 640);
   const docs=new Map();
   const colors=[['#145e55','أخضر'],['#243a51','كحلي'],['#ad3759','وردي'],['#be5919','برتقالي'],['#64409a','بنفسجي'],['#c69306','ذهبي'],['#1d2422','أسود']];
-  const labels={text:'كتابة نص',pen:'قلم',marker:'تظليل',erase:'ممحاة',shape:'أشكال',solids:'أشكال ثلاثية الأبعاد',coordinates:'الإحداثيات والتحويلات',geometry:'أدوات هندسية',table:'جدول',fractions:'تمثيل الكسور',place:'العدّ والمنازل',image:'صور',media:'وسائط وملفات',search:'بحث في الويب والذكاء الاصطناعي',symbols:'رموز وعمليات',functions:'رسم الدوال',calculator:'آلة حاسبة',select:'تحديد وتحريك'};
+  const labels={text:'كتابة نص',pen:'قلم',marker:'تظليل',erase:'ممحاة',shape:'أشكال',solids:'أشكال ثلاثية الأبعاد',coordinates:'الإحداثيات والتحويلات',numberLine:'خط الأعداد',geometry:'أدوات هندسية',table:'جدول',fractions:'تمثيل الكسور',place:'العدّ والمنازل',image:'صور',media:'وسائط وملفات',search:'بحث في الويب والذكاء الاصطناعي',symbols:'رموز وعمليات',functions:'رسم الدوال',calculator:'آلة حاسبة',select:'تحديد وتحريك'};
   const shapeNames={line:'خط مستقيم',arrow:'سهم',rect:'مستطيل',square:'مربّع',triangle:'مثلّث',circle:'دائرة',ellipse:'شكل بيضاوي',diamond:'مُعيّن'};
   const icons={
+    numberLine:'<path d="M2 12h20m-3-3 3 3-3 3M5 9v6m6-6v6m6-6v6"/><circle cx="11" cy="6" r="2"/>',
     search:'<circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/>',
     media:'<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/>',
     symbols:'<path d="M3 7h8M7 3v8m6 4h8m-8 4h8M3 18l6-6m-6 0 6 6"/>',
@@ -4815,14 +5597,15 @@ License-Reference: /usr/share/common-licenses/GPL-3
     else if(shape==='diamond'){ctx.moveTo(x+w/2,y);ctx.lineTo(x+w,y+h/2);ctx.lineTo(x+w/2,y+h);ctx.lineTo(x,y+h/2);ctx.closePath()}
     else ctx.rect(x,y,w,h);
   }
-  function render(ctx,item){
+  function render(ctx,item,numberAxis){
     if(!item)return;
     ctx.save();
     if(item.angle && (item.mode==='image'||item.mode==='shape')){
       const pivot = mid(unturnedBounds(ctx,item));
       ctx.translate(pivot.x,pivot.y);ctx.rotate(item.angle*Math.PI/180);ctx.translate(-pivot.x,-pivot.y);
     }
-    if(item.mode==='coordinatePlane')window.BoardCoordinates.draw(ctx,item);
+    if(item.mode==='numberLine')window.BoardNumberDraw.draw(ctx,item,{axis:numberAxis});
+    else if(item.mode==='coordinatePlane')window.BoardCoordinates.draw(ctx,item);
     else if(item.mode==='solid'){
       if(item.anatomy){
         const {view,part,marks}=item.anatomy;
@@ -4876,7 +5659,7 @@ License-Reference: /usr/share/common-licenses/GPL-3
   function unturnedBounds(ctx,it){
     if(it.mode==='text'||it.mode==='fraction')return window.BoardText.bounds(ctx,it);
     if(it.mode==='placePiece'||it.mode==='placeChart')return window.BoardPlace.bounds(ctx,it);
-    if(it.mode==='media'||it.mode==='coordinatePlane'||it.mode==='solid'||it.mode==='graph'||it.mode==='image'||it.mode==='fractionModel')return {x:it.x,y:it.y,w:it.w,h:it.h};
+    if(it.mode==='numberLine'||it.mode==='media'||it.mode==='coordinatePlane'||it.mode==='solid'||it.mode==='graph'||it.mode==='image'||it.mode==='fractionModel')return {x:it.x,y:it.y,w:it.w,h:it.h};
     if(it.mode==='table')return {x:it.x,y:it.y,w:it.w,h:it.h};
     if(it.mode==='shape')return boxFrom([it.a,it.b]);
     if(it.mode==='group')return boxFrom(it.items.flatMap(c=>{const b=bounds(ctx,c);return [{x:b.x,y:b.y},{x:b.x+b.w,y:b.y+b.h}]}));
@@ -4887,7 +5670,7 @@ License-Reference: /usr/share/common-licenses/GPL-3
     const r=bounds(ctx,it);
     if(!r||p.x<r.x-t||p.y<r.y-t||p.x>r.x+r.w+t||p.y>r.y+r.h+t)return false;
     if(it.angle && (it.mode==='shape'||it.mode==='image'))p=turnPoint(p,mid(unturnedBounds(ctx,it)),-it.angle);
-    if(['media','graph','coordinatePlane','solid'].includes(it.mode))return true;
+    if(['numberLine','media','graph','coordinatePlane','solid'].includes(it.mode))return true;
     if(it.mode==='table')return window.BoardTable.hit(ctx,it,p);
     if(it.mode==='text'||it.mode==='fraction')return window.BoardText.hit(ctx,it,p);
     if(it.mode==='fractionModel')return window.BoardFractions.hit(ctx,it,p);
@@ -4904,7 +5687,7 @@ License-Reference: /usr/share/common-licenses/GPL-3
     const map=p=>({x:to.x+(p.x-from.x)*scale,y:to.y+(p.y-from.y)*scale});
     if(it.mode==='group')return {...it,items:it.items.map(c=>transform(c,from,to,scale))};
     if(it.mode==='shape')return {...it,a:map(it.a),b:map(it.b)};
-    if(['table','image','media','graph','solid','coordinatePlane','fractionModel','placePiece','placeChart'].includes(it.mode))return {...it,...map(it),w:it.w*scale,h:it.h*scale};
+    if(['table','image','media','graph','solid','coordinatePlane','numberLine','fractionModel','placePiece','placeChart'].includes(it.mode))return {...it,...map(it),w:it.w*scale,h:it.h*scale};
     if(it.mode==='text'||it.mode==='fraction')return {...it,...map(it),fontSize:Math.round(clamp(it.fontSize*scale,12,100)*10)/10,...(it.w?{w:it.w*scale}:{})};
     return {...it,points:it.points.map(map),width:(it.width||4)*scale};
   }
@@ -4939,6 +5722,20 @@ License-Reference: /usr/share/common-licenses/GPL-3
         replace(selected,{...selected,fill:true,fillColor:color},true);
       }
     }});
+    const numberHint='اسحب علامة العدد لتغيير قيمته، أو اسحب خلفية البطاقة لنقل خط الأعداد.';
+    const numberControls=document.createElement('div');
+    numberControls.className='bst-toolbar';numberControls.dir='rtl';numberControls.hidden=true;
+    numberControls.setAttribute('role','group');numberControls.setAttribute('aria-label','أدوات خط الأعداد المحدّد');
+    numberControls.innerHTML='<button type="button" data-nl-edit>تعديل خط الأعداد</button><button type="button" data-nl-reveal>إظهار الإجابة</button>';
+    paper.append(numberControls);
+    const revealNumber=numberControls.querySelector('[data-nl-reveal]');
+    revealNumber.onclick=()=>{
+      if(selected?.mode==='numberLine')replace(selected,{...selected,showAnswer:!selected.showAnswer},true);
+    };
+    numberControls.querySelector('[data-nl-edit]').onclick=()=>{
+      if(selected?.mode!=='numberLine')return;
+      selectAction('edit');showCurrentSettings();
+    };
     const solidExplorer=window.BoardSolidExplorer.attach({paper,canvas,apply(item,state){
       if(tool!=='select'||selected!==item||item.mode!=='solid')return;
       const anatomy={view:state.view,part:state.part,marks:state.marks};
@@ -4981,7 +5778,7 @@ License-Reference: /usr/share/common-licenses/GPL-3
       return azimuth===oldYaw&&elevation===oldPitch?item:{...item,azimuth,elevation};
     }
     function paint(){
-      ctx.clearRect(0,0,W,H);ctx.drawImage(cache,0,0);if(ghost)render(ctx,ghost);
+      ctx.clearRect(0,0,W,H);ctx.drawImage(cache,0,0);if(ghost)render(ctx,ghost,gesture?.numberAxis);
       const cur=tool==='select'?(ghost||selected):(tool==='table'&&selected?.mode==='table'?selected:null);
       const box=cur?handleBox(cur):null;
       if(box){
@@ -4995,10 +5792,17 @@ License-Reference: /usr/share/common-licenses/GPL-3
       if(!solid)orbitMode=false;
       if(tool==='select')canvas.style.cursor=orbitMode?(gesture?'grabbing':'grab'):'move';
       solidTools.sync(solid,box,{rotating:orbitMode});
+      numberControls.hidden=cur?.mode!=='numberLine';
+      if(!numberControls.hidden){
+        const label=cur.showAnswer?'إخفاء الإجابة':'إظهار الإجابة';
+        if(revealNumber.textContent!==label)revealNumber.textContent=label;
+        revealNumber.setAttribute('aria-pressed',String(Boolean(cur.showAnswer)));
+        window.BoardSelectionToolbar.position(paper,canvas,numberControls,box);
+      }
     }
     const deleteButton=find('[data-ct=delete]');
     const pickable=()=>inDrawingOrder().filter(item=>item.mode!=='erase');
-    const itemNames={pen:'خط بالقلم',marker:'تظليل',image:'صورة',text:'نص',fraction:'كسر عمودي',fractionModel:'نموذج كسر',table:'جدول',group:'زاوية',placeChart:'جدول المنازل',graph:'رسم دالة',solid:'مجسّم',coordinatePlane:'مستوى إحداثي'};
+    const itemNames={pen:'خط بالقلم',marker:'تظليل',image:'صورة',text:'نص',fraction:'كسر عمودي',fractionModel:'نموذج كسر',table:'جدول',group:'زاوية',placeChart:'جدول المنازل',graph:'رسم دالة',solid:'مجسّم',numberLine:'خط الأعداد',coordinatePlane:'مستوى إحداثي'};
     const pieceNames={one:'آحاد',ten:'عشرات',hundred:'مئات',thousand:'آلاف',counter:'قطعة عدّ'};
     const mediaNames={video:'فيديو',youtube:'فيديو YouTube',audio:'تسجيل صوتي',file:'ملف'};
     function nameOf(item){
@@ -5025,7 +5829,7 @@ License-Reference: /usr/share/common-licenses/GPL-3
       if(tool==='select')panel.querySelectorAll('[data-wb-action]').forEach(b=>{const action=b.dataset.wbAction;
         const turns=action.startsWith('turn')&&!canTurn(selected);
         const filling=action==='fill'&&!canFill(selected);
-        const editing=action==='edit'&&(!selected||!['text','fraction','graph','solid','coordinatePlane'].includes(selected.mode));
+        const editing=action==='edit'&&(!selected||!['text','fraction','graph','solid','coordinatePlane','numberLine'].includes(selected.mode));
         const opening=action==='openMedia'&&selected?.mode!=='media';
         if(action==='openMedia'&&!opening)b.textContent=selected.mediaKind==='file'?'فتح الملف':'تشغيل المقطع';
         b.hidden=turns||filling||editing||opening;b.disabled=!selected||b.hidden;
@@ -5105,6 +5909,7 @@ License-Reference: /usr/share/common-licenses/GPL-3
       selectItem(item);
     }};
     const graphs=window.BoardGraphs.attach(diagramApi);
+    const numberLine=window.BoardNumberLine.attach(diagramApi);
     const coordinates=window.BoardCoordinates.attach(diagramApi);
     const solids=window.BoardSolids.attach(diagramApi);
     root.addEventListener('board:open-solids',()=>{
@@ -5117,7 +5922,7 @@ License-Reference: /usr/share/common-licenses/GPL-3
       if(items.length===1)selectItem(items[0]);
       else {switchTool('select');canvas.focus({preventScroll:true});}
     }});
-    function changeColor(c){colorUI(c);if(tool==='text')text.setColor?.(c);if(tool==='select'&&selected&&selected.mode!=='image')replace(selected,recolor(selected,c))}
+    function changeColor(c){colorUI(c);if(tool==='text')text.setColor?.(c);if(tool==='numberLine')numberLine.setColor(c);if(tool==='select'&&selected&&selected.mode!=='image')replace(selected,recolor(selected,c))}
     root.querySelectorAll('[data-wb-color]').forEach(b=>b.onclick=()=>changeColor(b.dataset.wbColor));
     find('[data-wb-custom]').onchange=ev=>changeColor(ev.target.value);
     function finishLive(leaving=false){
@@ -5150,6 +5955,7 @@ License-Reference: /usr/share/common-licenses/GPL-3
       const tint=item.mode==='group'?item.items[0]?.color:item.color;if(tint)colorUI(tint);
       refresh();
       textOf(item.mode==='media'?'اضغط أيقونة البطاقة لفتحها، أو اسحب البطاقة لتحريكها.':'العنصر المحدد: '+nameOf(item)+'. اسحب لتحريكه، أو اسحب مقبض الزاوية لتغيير حجمه.');
+      if(item.mode==='numberLine')textOf(numberHint);
       canvas.focus({preventScroll:true});
     }
     function rotateItem(item, pivot, degrees){
@@ -5164,6 +5970,7 @@ License-Reference: /usr/share/common-licenses/GPL-3
         const it=selected;
         if(it.mode==='solid'){switchTool('solids');solids.edit(it);return;}
         if(it.mode==='coordinatePlane'){switchTool('coordinates');coordinates.edit(it);return;}
+        if(it.mode==='numberLine'){switchTool('numberLine');numberLine.edit(it);return;}
         if(it.mode==='graph'){switchTool('functions');graphs.edit(it);return;}
         switchTool('text');text.editItem(it);return;
       }
@@ -5201,6 +6008,7 @@ License-Reference: /usr/share/common-licenses/GPL-3
       if(tool==='calculator')calculator.settings();
       if(tool==='solids')solids.settings();
       if(tool==='coordinates')coordinates.settings();
+      if(tool==='numberLine')numberLine.settings();
       if(tool==='functions')graphs.settings();
       if(tool==='shape'){
         panel.innerHTML='<div class="wb-inline wb-shapes">'+Object.entries(shapeNames).map(([id,n])=>'<button type="button" data-wb-shape="'+id+'" aria-pressed="'+(doc.shape===id)+'">'+n+'</button>').join('')+'<label class="wb-fill"><input type="checkbox" data-wb-fill> تعبئة الشكل</label></div>';
@@ -5264,10 +6072,10 @@ License-Reference: /usr/share/common-licenses/GPL-3
         if(!isCounter(hit)){place.place(p);return}
         switchTool('select');
       }
-      if(['image','media','search','symbols','calculator','functions','coordinates','solids'].includes(tool))return;
+      if(['image','media','search','symbols','calculator','functions','coordinates','solids','numberLine'].includes(tool))return;
       if(tool==='delete'){const item=topAt(p);if(item){replace(item,null);textOf('حُذف العنصر. انقر عنصرًا آخر أو اضغط «تراجع» لاستعادته.')}return}
       if(tool==='select'&&pointMove&&selected){placeAt(p);return}
-      if(tool==='erase'){const hit=topAt(p);if(hit&&['shape','text','fraction','group','table','image','media','graph','solid','coordinatePlane','fractionModel','placeChart','placePiece'].includes(hit.mode)){replace(hit,null);return}}
+      if(tool==='erase'){const hit=topAt(p);if(hit&&['shape','text','fraction','group','table','image','media','graph','solid','coordinatePlane','numberLine','fractionModel','placeChart','placePiece'].includes(hit.mode)){replace(hit,null);return}}
       gesture={id:ev.pointerId,tool,start:p,changed:false};
       try{canvas.setPointerCapture(ev.pointerId)}catch{}
       if(tool==='select'){
@@ -5282,10 +6090,21 @@ License-Reference: /usr/share/common-licenses/GPL-3
         }
         if(!selected){gesture=null;textOf(hints.select);refresh();return}
         if(isCounter(selected))textOf('اسحب قطعة العدّ لتحريكها. افتح «إعدادات تحديد وتحريك» لتغيير لونها أو حجمها، أو اضغط «حذف المحدد».');
+        else if(selected.mode==='numberLine')textOf(numberHint);
         else textOf(orbitMode?orbitHint:hints.select);
         gesture.item=selected;gesture.handle=handle;
         gesture.orbit=orbitMode&&handle<0&&selected.mode==='solid';
         gesture.mediaControl=handle<0&&selected.mode==='media'&&window.BoardMedia.onControl(selected,p);
+        if(handle<0&&selected.mode==='numberLine'){
+          const axis=window.BoardNumberDraw.axisFor(selected);
+          const tolerance=(ev.pointerType==='touch'?11:6)*factor();
+          const key=window.BoardNumberDraw.hitMarker(selected,p,tolerance,axis);
+          if(key){
+            gesture.numberKey=key;
+            gesture.numberAxis=axis;
+            gesture.numberOffset=p.x-window.BoardNumberDraw.markerPosition(selected,key,axis).x;
+          }
+        }
         const color=selected.mode==='group'?selected.items[0]?.color:selected.color;if(color)colorUI(color);
         ignored=selected;ghost=selected;refresh();canvas.focus({preventScroll:true});return;
       }
@@ -5302,7 +6121,12 @@ License-Reference: /usr/share/common-licenses/GPL-3
       if(g.tool==='table'){table.move(p);return}
       if(g.tool==='select'){
         if(!g.changed)return;
-        if(g.orbit){
+        if(g.numberKey){
+          const value=window.BoardNumberDraw.valueAt(g.item,p.x-g.numberOffset,g.numberAxis);
+          const config=window.BoardNumberMath.setPoint(g.item.config,g.numberKey,value,g.numberAxis);
+          ghost=config[g.numberKey]===g.item.config[g.numberKey]?g.item:
+            {...g.item,config,axis:window.BoardNumberDraw.keepAxis(g.numberAxis)};
+        }else if(g.orbit){
           const yaw=(p.x-g.start.x)*180/Math.max(72*factor(),g.item.w);
           const pitch=(g.start.y-p.y)*150/Math.max(60*factor(),g.item.h);
           ghost=orbitSolid(g.item,yaw,pitch);
@@ -5329,7 +6153,7 @@ License-Reference: /usr/share/common-licenses/GPL-3
       if(g.tool==='select'){
         const next=ghost;ignored=null;ghost=null;
         if(!cancelled&&g.changed&&next!==g.item){
-          replace(g.item,next,g.orbit);
+          replace(g.item,next,Boolean(g.orbit||g.numberKey));
         }else{
           refresh();
           if(!cancelled&&!g.changed&&g.mediaControl)media.open(g.item);
@@ -5428,7 +6252,7 @@ License-Reference: /usr/share/common-licenses/GPL-3
     };
     colorUI(doc.color);settings();refresh();
     const observer=new ResizeObserver(()=>{if(!closed)paint()});observer.observe(canvas);
-    return ()=>{if(closed)return;finishLive(true);text.destroy();images.destroy();media.destroy();search.destroy();symbols.destroy();calculator.destroy();graphs.destroy();solids.destroy();coordinates.destroy();geometry.destroy();table.destroy();fractions.destroy();place.destroy();shapeFill.destroy();solidTools.destroy();solidExplorer.destroy();detachBackground();closed=true;observer.disconnect()};
+    return ()=>{if(closed)return;finishLive(true);text.destroy();images.destroy();media.destroy();search.destroy();symbols.destroy();calculator.destroy();graphs.destroy();numberLine.destroy();numberControls.remove();solids.destroy();coordinates.destroy();geometry.destroy();table.destroy();fractions.destroy();place.destroy();shapeFill.destroy();solidTools.destroy();solidExplorer.destroy();detachBackground();closed=true;observer.disconnect()};
   }
   window.ExpandedBoard={markup,mount};
 })();
@@ -5439,7 +6263,7 @@ License-Reference: /usr/share/common-licenses/GPL-3
   const frame=$('sb-interface'),root=$('sb-board'),menu=$('sb-menu'),full=$('sb-full'),page=document.documentElement;
   const groups=[
     ['الرسم والكتابة',['pen','marker','erase','text','symbols']],
-    ['أدوات الرياضيات',['calculator','functions','coordinates','geometry','solids','fractions','place','table']],
+    ['أدوات الرياضيات',['numberLine','calculator','functions','coordinates','geometry','solids','fractions','place','table']],
     ['بحث ووسائط',['search','media','image']],
     ['إدراج وتحرير',['shape','select']]
   ];
