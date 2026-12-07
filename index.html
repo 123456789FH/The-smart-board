@@ -301,6 +301,44 @@ dialog.bm-dialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:
 .bm-panel .bm-youtube-search{display:inline-flex;align-items:center;min-height:32px;padding:2px 4px;color:#245d4d;text-underline-offset:3px;font-size:12px}
 .bm-panel .bm-youtube-search:focus-visible{outline:2px solid #ab7e31;outline-offset:2px}
 
+.bsf-trigger,.bsf-popover {box-sizing:border-box;color:#214b3c;font:600 13px/1.4 var(--ui,Tahoma,Arial,sans-serif)}
+.bsf-trigger[hidden],.bsf-popover[hidden] {display:none!important}
+.bsf-trigger {position:absolute;left:0;top:0;z-index:4;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:34px;min-width:55px;padding:4px 8px;margin:0;border:1px solid #739b81;border-radius:9px;background:#fffef8;box-shadow:0 1px 4px #27433833;cursor:pointer;touch-action:manipulation}
+.bsf-trigger svg {display:block;flex:none}
+.bsf-trigger.bsf-filled {box-shadow:inset 0 -3px var(--bsf-current),0 1px 4px #27433833}
+.bsf-trigger:is(:hover,[aria-expanded=true]) {border-color:#275b48;background:#f2f6ec}
+.bsf-trigger:focus-visible,.bsf-popover :is(button,input):focus-visible {outline:3px solid #a86926;outline-offset:-2px}
+.bsf-popover {position:fixed;z-index:18;width:254px;padding:10px;margin:0;overflow-y:auto;overscroll-behavior:contain;border:1px solid #a7bda5;border-radius:13px;background:#fffdf5;box-shadow:0 6px 24px #163e3440;text-align:start}
+.bsf-popover * {box-sizing:border-box}
+.bsf-popover button {font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.bsf-head,.bsf-custom,.bsf-custom label,.bsf-remove {display:flex;align-items:center}
+.bsf-head {justify-content:space-between;gap:7px;margin-bottom:5px}
+.bsf-head strong {font-size:15px}
+.bsf-head button {display:grid;place-items:center;flex:none;width:30px;height:30px;padding:0;border:0;border-radius:6px;background:#eaf1e6;font:22px/1 Arial,sans-serif}
+.bsf-palette {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.bsf-palette button {display:grid;place-items:center;min-height:36px;margin:0;padding:4px;border:1px solid transparent;border-radius:7px;background:transparent}
+.bsf-palette button i {width:100%;height:25px;border-radius:5px;border:1px solid #1a392e40;background:var(--bsf-swatch)}
+.bsf-palette button:hover,.bsf-palette button[aria-pressed=true] {background:#e3ecdf;border-color:#51785e}
+.bsf-palette button[aria-pressed=true] i::after {content:"✓";display:grid;place-items:center;width:17px;height:17px;margin:3px auto;border-radius:100%;background:#fff;color:#224c3d;font:700 12px/1 Arial,sans-serif}
+.bsf-custom {justify-content:space-between;gap:5px;margin-top:7px;padding-top:7px;border-top:1px solid #d4dfcb}
+.bsf-custom label {gap:6px;font-size:12px;cursor:pointer}
+.bsf-custom input {height:33px;width:40px;padding:2px;border-radius:6px;border:1px solid #a7bda5;background:#fff;cursor:pointer}
+.bsf-custom button,.bsf-remove {padding:3px 9px;min-height:31px;border:1px solid #b4cbb2;border-radius:6px;background:#eef4e8;font-size:12px}
+.bsf-remove {justify-content:center;gap:7px;width:100%;margin-top:6px;background:#fffdf5}
+.bsf-remove i {width:13px;height:13px;border:1px solid #8b9e93;border-radius:50%;background:linear-gradient(-45deg,transparent 45%,#a1454a 46%,#a1454a 54%,transparent 55%)}
+.bsf-custom button:hover,.bsf-remove:hover {background:#e0edde}
+@media(pointer:coarse) {
+  .bsf-trigger {min-height:40px}
+  .bsf-palette button,.bsf-remove,.bsf-custom button {min-height:40px}
+  .bsf-head button,.bsf-custom input {min-height:38px}
+}
+@media(max-height:390px) {
+  .bsf-popover {padding:6px 8px}
+  .bsf-palette button {min-height:30px}
+  .bsf-custom {margin-top:4px;padding-top:4px}
+}
+@media print {.bsf-trigger,.bsf-popover {display:none!important}}
+
 :root{--display:Amiri,"Noto Naskh Arabic",Georgia,serif;--ui:"Noto Arabic UI",Tahoma,Arial,sans-serif;--sb-ink:#173d35;--sb-deep:#123f3a;--sb-teal:#205d4d;--sb-gold:#e7c994;--sb-line:#bdcbbb;--sb-paper:#fffefa;direction:rtl;color-scheme:light;font-family:var(--ui);background:#e6ede4}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -3661,6 +3699,208 @@ License-Reference: /usr/share/common-licenses/GPL-3
 
 (() => {
   'use strict';
+
+  const palette = [
+    ['أصفر ذهبي', '#edb348'], ['مرجاني', '#ed8973'], ['وردي', '#e59db9'],
+    ['بنفسجي', '#aa98d5'], ['أزرق', '#75aede'], ['فيروزي', '#6cbdba'],
+    ['أخضر', '#8cbe86'], ['أبيض', '#ffffff'], ['رمادي', '#a5afab'], ['أسود', '#263c38']
+  ];
+  const bucket = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m5 11 7-7 7 7-7 7a1.4 1.4 0 0 1-2 0l-5-5a1.4 1.4 0 0 1 0-2Z"/><path d="M5.3 11.4h13.2M8.7 2.6l4.6 4.6"/><path d="M19.6 13.8s-1.8 2.2-1.8 3.6a1.8 1.8 0 1 0 3.6 0c0-1.4-1.8-3.6-1.8-3.6Z" fill="currentColor" stroke="none"/></svg>';
+  let serial = 0;
+  const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
+  const normalize = color => typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color) ? color.toLowerCase() : '';
+
+  function attach({paper, canvas, apply}) {
+    const portal = paper.closest('#sb-interface') || document.body;
+    const trigger = document.createElement('button');
+    const pop = document.createElement('section');
+    const id = 'wb-shape-fill-' + (++serial);
+    trigger.type = 'button';
+    trigger.className = 'bsf-trigger';
+    trigger.dataset.wbFillOpen = '';
+    trigger.dir = 'rtl';
+    trigger.innerHTML = bucket + '<span>تعبئة</span>';
+    trigger.title = 'تعبئة الشكل';
+    trigger.setAttribute('aria-label', 'تعبئة الشكل');
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-controls', id);
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.hidden = true;
+    paper.append(trigger);
+
+    pop.id = id;
+    pop.className = 'bsf-popover';
+    pop.dir = 'rtl';
+    pop.dataset.wbFillPopover = '';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-labelledby', id + '-title');
+    pop.hidden = true;
+    pop.innerHTML = '<div class="bsf-head"><strong id="' + id + '-title">تعبئة الشكل</strong><button type="button" data-wb-fill-close aria-label="إغلاق ألوان التعبئة">×</button></div>' +
+      '<div class="bsf-palette" role="group" aria-label="ألوان التعبئة"></div>' +
+      '<div class="bsf-custom"><label><input data-wb-fill-custom type="color"><span>لون مخصّص</span></label><button type="button" data-wb-fill-apply>تطبيق</button></div>' +
+      '<button type="button" class="bsf-remove" data-wb-fill-remove><i aria-hidden="true"></i>إزالة التعبئة</button>';
+    portal.append(pop);
+
+    const grid = pop.querySelector('.bsf-palette');
+    const custom = pop.querySelector('[data-wb-fill-custom]');
+    const remove = pop.querySelector('[data-wb-fill-remove]');
+    const swatches = palette.map(([name, color]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.wbFillColor = color;
+      button.style.setProperty('--bsf-swatch', color);
+      button.setAttribute('aria-label', name);
+      button.title = name;
+      button.innerHTML = '<i aria-hidden="true"></i>';
+      grid.append(button);
+      return button;
+    });
+
+    let selected = null, box = null, activeColor, suggestedColor, destroyed = false;
+    function close(restore = false) {
+      if (pop.hidden) return;
+      pop.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+      if (restore && !trigger.hidden) trigger.focus({preventScroll:true});
+    }
+    function syncColors() {
+      const filled = Boolean(selected.fill);
+      const value = normalize(selected.fillColor) || normalize(selected.color) || '#205d4d';
+      const current = filled ? value : '';
+      if (current === activeColor && value === suggestedColor) return;
+      activeColor = current;
+      suggestedColor = value;
+      trigger.style.setProperty('--bsf-current', current || 'transparent');
+      trigger.classList.toggle('bsf-filled', filled);
+      custom.value = value;
+      for (const button of swatches) button.setAttribute('aria-pressed', String(button.dataset.wbFillColor === current));
+      remove.setAttribute('aria-pressed', String(!filled));
+    }
+    function positionPop() {
+      if (pop.hidden) return;
+      const vp = window.visualViewport;
+      const left = vp?.offsetLeft || 0, top = vp?.offsetTop || 0;
+      const width = vp?.width || document.documentElement.clientWidth;
+      const height = vp?.height || document.documentElement.clientHeight;
+      const margin = 6;
+      pop.style.maxWidth = Math.max(1, width - 2 * margin) + 'px';
+      pop.style.maxHeight = Math.max(1, height - 2 * margin) + 'px';
+      const r = trigger.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+      const gap = 6, minX = left + margin, maxX = left + width - w - margin;
+      const minY = top + margin, maxY = top + height - h - margin;
+      let x = clamp(r.right - w, minX, maxX), y;
+      if (r.bottom + gap <= maxY) y = r.bottom + gap;
+      else if (r.top - h - gap >= minY) y = r.top - h - gap;
+      else {
+        if (r.left - w - gap >= minX) x = r.left - w - gap;
+        else if (r.right + gap <= maxX) x = r.right + gap;
+        y = clamp((r.top + r.bottom - h) / 2, minY, maxY);
+      }
+      pop.style.left = Math.round(x) + 'px';
+      pop.style.top = Math.round(y) + 'px';
+    }
+    function position() {
+      if (!selected || !box || trigger.hidden || destroyed) return;
+      const width = paper.clientWidth, height = paper.clientHeight;
+      if (!(width && height && canvas.width && canvas.height)) return;
+      const sx = width / canvas.width, sy = height / canvas.height;
+      const x0 = box.x * sx, x1 = (box.x + box.w) * sx;
+      const y0 = box.y * sy, y1 = (box.y + box.h) * sy;
+      const w = trigger.offsetWidth, h = trigger.offsetHeight, inset = 3, gap = 14;
+      const maxX = Math.max(inset, width - w - inset), maxY = Math.max(inset, height - h - inset);
+      let x = (x0 + x1 - w) / 2, y = y0 - h - gap;
+      if (y < inset) {
+        if (y1 + gap <= maxY) y = y1 + gap;
+        else if (x1 + gap <= maxX || x0 - w - gap >= inset) {
+          x = x1 + gap <= maxX ? x1 + gap : x0 - w - gap;
+          y = (y0 + y1 - h) / 2;
+        } else {
+          // The selection fills most of the visible sheet. Stay off its corner handles.
+          y = (y0 + y1 - h) / 2;
+          x = clamp(x1 - w - gap, x0 + gap, maxX);
+        }
+      }
+      const transform = 'translate(' + Math.round(clamp(x, inset, maxX)) + 'px,' + Math.round(clamp(y, inset, maxY)) + 'px)';
+      if (trigger.style.transform !== transform) trigger.style.transform = transform;
+      positionPop();
+    }
+    function sync(item, bounds) {
+      if (destroyed) return;
+      selected = item;
+      box = bounds;
+      if (!item || !bounds) {
+        close();
+        trigger.hidden = true;
+        activeColor = suggestedColor = undefined;
+        return;
+      }
+      trigger.hidden = false;
+      syncColors();
+      position();
+    }
+    function open() {
+      if (!selected || destroyed) return;
+      if (!pop.hidden) { close(true); return; }
+      pop.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      positionPop();
+      (swatches.find(button => button.dataset.wbFillColor === activeColor) || swatches[0]).focus({preventScroll:true});
+    }
+    function choose(color) {
+      if (!selected || destroyed || pop.hidden) return;
+      apply(color);
+      close(true);
+    }
+
+    trigger.addEventListener('click', open);
+    grid.addEventListener('click', event => {
+      const button = event.target.closest('[data-wb-fill-color]');
+      if (button) choose(button.dataset.wbFillColor);
+    });
+    custom.addEventListener('change', () => choose(custom.value.toLowerCase()));
+    pop.querySelector('[data-wb-fill-apply]').onclick = () => choose(custom.value.toLowerCase());
+    pop.querySelector('[data-wb-fill-close]').onclick = () => close(true);
+    remove.onclick = () => choose(null);
+
+    function outside(event) {
+      if (!pop.hidden && !trigger.contains(event.target) && !pop.contains(event.target)) close();
+    }
+    function key(event) {
+      event.stopPropagation();
+      if (event.key === 'Escape' && !pop.hidden) { event.preventDefault(); close(true); }
+    }
+    for (const target of [trigger, pop]) {
+      for (const eventName of ['pointerdown','pointerup','click']) {
+        target.addEventListener(eventName, event => event.stopPropagation());
+      }
+      target.addEventListener('keydown', key);
+    }
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('focusin', outside, true);
+    window.addEventListener('resize', position);
+    window.visualViewport?.addEventListener('resize', positionPop);
+    window.visualViewport?.addEventListener('scroll', positionPop);
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(position) : null;
+    observer?.observe(paper);
+    function destroy() {
+      destroyed = true;
+      observer?.disconnect();
+      document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('focusin', outside, true);
+      window.removeEventListener('resize', position);
+      window.visualViewport?.removeEventListener('resize', positionPop);
+      window.visualViewport?.removeEventListener('scroll', positionPop);
+      selected = box = null;
+      trigger.remove();
+      pop.remove();
+    }
+    return {sync, destroy};
+  }
+  window.BoardShapeFill = {attach};
+})();
+
+(() => {
+  'use strict';
   const W=1200, H=(window.BoardSheetSize?.height ?? 640);
   const docs=new Map();
   const colors=[['#145e55','أخضر'],['#243a51','كحلي'],['#ad3759','وردي'],['#be5919','برتقالي'],['#64409a','بنفسجي'],['#c69306','ذهبي'],['#1d2422','أسود']];
@@ -3690,6 +3930,9 @@ License-Reference: /usr/share/common-licenses/GPL-3
   function distanceFromSegment(p,a,b){
     const dx=b.x-a.x,dy=b.y-a.y,t=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);
     return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy);
+  }
+  function canFill(item){
+    return item?.mode==='shape'&&item.shape!=='line'&&item.shape!=='arrow';
   }
   function shapePath(ctx,item){
     const {shape,a,b}=item;
@@ -3725,7 +3968,13 @@ License-Reference: /usr/share/common-licenses/GPL-3
     else if(item.mode==='group') item.items.forEach(child=>render(ctx,child));
     else if(item.mode==='shape'){
       ctx.lineCap=ctx.lineJoin='round';ctx.lineWidth=item.width||4;ctx.strokeStyle=ctx.fillStyle=item.color||'#145e55';shapePath(ctx,item);
-      if(item.fill&&item.shape!=='line'&&item.shape!=='arrow'){ctx.save();ctx.globalAlpha=.23;ctx.fill();ctx.restore()}
+      if(item.fill&&canFill(item)){
+        ctx.save();
+        if(item.fillColor)ctx.fillStyle=item.fillColor;
+        else ctx.globalAlpha=.23;
+        ctx.fill();
+        ctx.restore();
+      }
       ctx.stroke();
     }else if(item.points?.length){
       const {points}=item;ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=item.width||(item.mode==='erase'?38:item.mode==='marker'?27:4);
@@ -3809,10 +4058,25 @@ License-Reference: /usr/share/common-licenses/GPL-3
     function point(ev){const b=canvas.getBoundingClientRect();return {x:clamp((ev.clientX-b.left)*W/b.width,0,W),y:clamp((ev.clientY-b.top)*H/b.height,0,H)}}
     function handleBox(it){const r=bounds(ctx,it),pad=4*factor();return {x:r.x-pad,y:r.y-pad,w:r.w+2*pad,h:r.h+2*pad}}
     function corners(r){return [{x:r.x,y:r.y},{x:r.x+r.w,y:r.y},{x:r.x+r.w,y:r.y+r.h},{x:r.x,y:r.y+r.h}]}
+    const shapeFill=window.BoardShapeFill.attach({paper,canvas,apply(color){
+      if(tool!=='select'||!canFill(selected))return;
+      if(color===null){
+        if(selected.fill)replace(selected,{...selected,fill:false},true);
+      }else if(/^#[0-9a-f]{6}$/i.test(color)&&(!selected.fill||selected.fillColor!==color)){
+        replace(selected,{...selected,fill:true,fillColor:color},true);
+      }
+    }});
     function paint(){
       ctx.clearRect(0,0,W,H);ctx.drawImage(cache,0,0);if(ghost)render(ctx,ghost);
       const cur=tool==='select'&&(ghost||selected);
-      if(cur){const r=handleBox(cur),px=factor();ctx.save();ctx.strokeStyle='#227a8b';ctx.fillStyle='#fff';ctx.lineWidth=1.3*px;ctx.setLineDash([5*px,4*px]);ctx.strokeRect(r.x,r.y,r.w,r.h);ctx.setLineDash([]);for(const p of corners(r)){ctx.fillRect(p.x-5*px,p.y-5*px,10*px,10*px);ctx.strokeRect(p.x-5*px,p.y-5*px,10*px,10*px)}ctx.restore()}
+      const box=cur?handleBox(cur):null;
+      if(box){
+        const px=factor();ctx.save();ctx.strokeStyle='#227a8b';ctx.fillStyle='#fff';ctx.lineWidth=1.3*px;ctx.setLineDash([5*px,4*px]);
+        ctx.strokeRect(box.x,box.y,box.w,box.h);ctx.setLineDash([]);
+        for(const p of corners(box)){ctx.fillRect(p.x-5*px,p.y-5*px,10*px,10*px);ctx.strokeRect(p.x-5*px,p.y-5*px,10*px,10*px)}
+        ctx.restore();
+      }
+      shapeFill.sync(canFill(cur)?cur:null,box);
     }
     const deleteButton=find('[data-ct=delete]');
     const pickable=()=>inDrawingOrder().filter(item=>item.mode!=='erase');
@@ -3839,7 +4103,7 @@ License-Reference: /usr/share/common-licenses/GPL-3
       undo.disabled=!doc.past.length;redo.disabled=!doc.future.length;clear.disabled=!doc.items.length;
       if(tool==='select')panel.querySelectorAll('[data-wb-action]').forEach(b=>{const action=b.dataset.wbAction;
         const turns=action.startsWith('turn')&&!canTurn(selected);
-        const filling=action==='fill'&&(!selected||selected.mode!=='shape'||['arrow','line'].includes(selected.shape));
+        const filling=action==='fill'&&!canFill(selected);
         const editing=action==='edit'&&(!selected||!['text','fraction','graph','solid','coordinatePlane'].includes(selected.mode));
         const opening=action==='openMedia'&&selected?.mode!=='media';
         if(action==='openMedia'&&!opening)b.textContent=selected.mediaKind==='file'?'فتح الملف':'تشغيل المقطع';
@@ -3854,11 +4118,11 @@ License-Reference: /usr/share/common-licenses/GPL-3
     function commitMany(items){
       if(!items?.length)return;const index=doc.items.length;doc.items.push(...items);ghost=null;log({index,batch:items.slice()});
     }
-    function replace(old,next){
+    function replace(old,next,keepSelection=false){
       const index=doc.items.indexOf(old);if(index<0||next===old)return;
       if(next)doc.items[index]=next;else doc.items.splice(index,1);
       if(selected===old)selected=next;if(ignored===old)ignored=null;ghost=null;
-      log({index,old,next});
+      log({index,old,next,keepSelection});
     }
     function adjustHistory(forward){
       finishLive();
@@ -3868,7 +4132,9 @@ License-Reference: /usr/share/common-licenses/GPL-3
       else if(cmd.order){doc.items=[...(forward?cmd.nextOrder:cmd.order)];}
       else if(cmd.cleared)doc.items=forward?[]:[...cmd.cleared];
       else {const remove=forward?cmd.old:cmd.next,insert=forward?cmd.next:cmd.old;doc.items.splice(cmd.index,remove?1:0,...(insert?[insert]:[]))}
-      to.push(cmd);selected=null;ignored=null;ghost=null;pointMove=false;refresh();if(tool==='fractions')fractions.settings();
+      const keep=cmd.keepSelection&&selected===(forward?cmd.old:cmd.next);
+      to.push(cmd);selected=keep?(forward?cmd.next:cmd.old):null;
+      ignored=null;ghost=null;pointMove=false;refresh();if(tool==='fractions')fractions.settings();
     }
     function colorUI(color){
       if(!/^#[\da-f]{6}$/i.test(color||''))return;
@@ -4185,7 +4451,7 @@ License-Reference: /usr/share/common-licenses/GPL-3
     };
     colorUI(doc.color);settings();refresh();
     const observer=new ResizeObserver(()=>{if(!closed)paint()});observer.observe(canvas);
-    return ()=>{if(closed)return;finishLive(true);text.destroy();images.destroy();media.destroy();search.destroy();symbols.destroy();calculator.destroy();graphs.destroy();solids.destroy();coordinates.destroy();geometry.destroy();table.destroy();fractions.destroy();place.destroy();detachBackground();closed=true;observer.disconnect()};
+    return ()=>{if(closed)return;finishLive(true);text.destroy();images.destroy();media.destroy();search.destroy();symbols.destroy();calculator.destroy();graphs.destroy();solids.destroy();coordinates.destroy();geometry.destroy();table.destroy();fractions.destroy();place.destroy();shapeFill.destroy();detachBackground();closed=true;observer.disconnect()};
   }
   window.ExpandedBoard={markup,mount};
 })();
