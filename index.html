@@ -240,6 +240,13 @@ textarea.bt-editor.bt-equation{direction:ltr;unicode-bidi:bidi-override}
 .surf-form [data-surf-range]{width:4em}.surf-form [type=range]{width:6em}
 .surf-form summary{cursor:pointer}.surf-options{padding-top:6px}
 
+.sb-board [data-wb-background-layer] {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
 :root{--display:Amiri,"Noto Naskh Arabic",Georgia,serif;--ui:"Noto Arabic UI",Tahoma,Arial,sans-serif;--sb-ink:#173d35;--sb-deep:#123f3a;--sb-teal:#205d4d;--sb-gold:#e7c994;--sb-line:#bdcbbb;--sb-paper:#fffefa;direction:rtl;color-scheme:light;font-family:var(--ui);background:#e6ede4}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -364,6 +371,44 @@ html,body{margin:0;min-width:0;width:100%;height:100%}
  .sb-full [data-sb-full-label],#sb-command-slot .wb-history :is([data-ct=redo],[data-ct=clear],[data-wb-export]) span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
  .sb-setup-text{max-width:93px}.sb-foot-inner{min-height:17px;padding-block:0}.sb-rights,.sb-foot .wb-hint{font-size:9px}
  .sb-overlay-head{padding-block:3px}.sb-drawer .wb-tools{padding-block:4px}.sb-tool-group{gap:3px;margin-block-end:5px}
+}
+
+.sb-app .sb-background-opener{display:flex;flex:none;align-items:center;gap:9px;margin:10px 14px 0;padding:6px 10px;min-height:38px;border:1px solid #c8d6c0;border-radius:8px;background:#f0f5e8;color:#24513f;font:700 13px/1.45 var(--ui);text-align:start}
+.sb-background-opener:hover{filter:brightness(.98)}
+.sb-background-opener i{margin-inline-start:auto;font:normal 23px/1 Arial,sans-serif;color:#607e66}
+.sb-background-mark{display:inline-block;width:23px;height:21px;flex:none;border:1px solid #6f9176;border-radius:3px;background-color:#fffcf1;background-image:linear-gradient(to right,#a2b79b 1px,transparent 1px),linear-gradient(to bottom,#a2b79b 1px,transparent 1px);background-size:6px 6px}
+.sb-background-dialog{--sb-bg-paper:#fffefa;--sb-bg-ink:#c3d0bf;direction:rtl;box-sizing:border-box;width:min(490px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 20px);margin:auto;padding:0;border:1px solid #b5c7b2;border-radius:15px;background:#fffdf6;color:#224b3c;box-shadow:0 12px 55px #153e354a;overflow:auto;overscroll-behavior:contain;text-align:start;font:500 14px/1.5 var(--ui)}
+.sb-background-dialog::backdrop{background:#173d352b}
+.sb-background-dialog .sb-overlay-head{padding:8px 15px}
+.sb-background-body{display:grid;gap:13px;padding:14px 15px 8px}
+.sb-bg-styles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sb-app .sb-bg-style{position:relative;display:grid;justify-items:stretch;gap:4px;min-width:0;padding:4px 4px 5px;border:1px solid #c6d3c0;border-radius:9px;color:#304e40;background:#fffef8;text-align:center;font:600 13px/1.4 var(--ui)}
+.sb-bg-style[aria-pressed=true]{box-shadow:inset 0 0 0 2px #2a7053}
+.sb-bg-preview{display:block;height:42px;border:1px solid #0002;border-radius:5px;background-color:var(--sb-bg-paper)}
+.sb-bg-preview[data-sb-bg-preview=ruled]{background-image:linear-gradient(to bottom,var(--sb-bg-ink) 1px,transparent 1px);background-size:100% var(--sb-bg-gap,10px)}
+.sb-bg-preview[data-sb-bg-preview=grid]{background-image:linear-gradient(to right,var(--sb-bg-ink) 1px,transparent 1px),linear-gradient(to bottom,var(--sb-bg-ink) 1px,transparent 1px);background-size:var(--sb-bg-gap,10px) var(--sb-bg-gap,10px)}
+.sb-bg-preview[data-sb-bg-preview=dots]{background-image:radial-gradient(var(--sb-bg-ink) 1.25px,transparent 1.5px);background-size:var(--sb-bg-gap,10px) var(--sb-bg-gap,10px)}
+.sb-bg-check{display:none;position:absolute;inset-inline-end:7px;top:7px;border-radius:50%;width:16px;height:16px;place-items:center;color:white;background:#246448;font:700 11px/1 Arial,sans-serif}
+.sb-bg-style[aria-pressed=true] .sb-bg-check{display:grid}
+.sb-bg-palettes{display:grid;gap:10px}
+.sb-bg-colors{display:block;min-width:0;margin:0;padding:5px 9px 9px;border:1px solid #d0dbc9;border-radius:9px}
+.sb-bg-colors legend{padding:0 4px;font-weight:700;color:#355a46}
+.sb-bg-colors:disabled{opacity:.5}
+.sb-bg-color-row{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.sb-app .sb-bg-swatch{background:var(--swatch-color);display:block;width:25px;height:25px;flex:none;border:2px solid #fffef4;border-radius:50%;outline:1px solid #adbbaa;padding:0}
+.sb-app .sb-bg-swatch[aria-pressed=true]{outline:2px solid #285c45}
+.sb-app .sb-bg-swatch:focus-visible{outline:3px solid #aa7020;outline-offset:3px}
+.sb-bg-custom{display:inline-flex;align-items:center;gap:5px;margin-inline-start:auto;padding:3px 6px;border:1px solid #c3d1bc;border-radius:6px;color:#335744;font-weight:700;font-size:12px;cursor:pointer}
+.sb-bg-custom input[type=color]{width:26px;height:23px;min-width:26px;padding:0 1px;border:0;background:transparent;cursor:pointer}
+.sb-bg-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 15px 12px}
+.sb-bg-spacing{display:inline-flex;align-items:center;gap:7px;color:#365845;font-weight:700;font-size:12px}
+.sb-bg-spacing select{padding:2px 4px;background:#fffdf4;border:1px solid #c2d0ba;border-radius:6px;min-height:29px}
+.sb-bg-spacing select:disabled{opacity:.5}
+.sb-app .sb-bg-done{min-height:34px;padding:4px 15px;border:1px solid #1d5847;background:#1d5847;color:#fffdf0;border-radius:7px;font:700 13px/1.45 var(--ui)}
+@media(max-width:420px){
+ .sb-background-body{padding:9px 9px 6px;gap:9px}.sb-bg-preview{height:33px}.sb-bg-color-row{gap:6px}.sb-bg-custom{font-size:11px;gap:2px}
+ .sb-app .sb-bg-swatch{width:23px;height:23px}.sb-bg-colors{padding:3px 6px 7px}
+ .sb-background-dialog .sb-overlay-head{padding:6px 9px}.sb-bg-footer{padding:3px 9px 9px}
 }
 
   </style>
@@ -3056,6 +3101,80 @@ License-Reference: /usr/share/common-licenses/GPL-3
 
 (() => {
   'use strict';
+  const defaults = {style: 'dots', paper: '#fffefa', ink: '#c3d0bf', spacing: 20};
+  const patterns = ['plain', 'ruled', 'grid', 'dots'];
+  const spacings = [20, 32, 48];
+  const storageKey = 'smart-math-whiteboard:paper:v1:' + location.pathname.replace(/\/index\.html$/i, '/');
+  const layers = new Set();
+
+  function validated(input, previous) {
+    const next = {...previous};
+    if (!input || typeof input !== 'object') return next;
+    if (patterns.includes(input.style)) next.style = input.style;
+    if (spacings.includes(Number(input.spacing))) next.spacing = Number(input.spacing);
+    for (const key of ['paper', 'ink']) {
+      if (typeof input[key] === 'string' && /^#[0-9a-f]{6}$/i.test(input[key])) {
+        next[key] = input[key].toLowerCase();
+      }
+    }
+    return next;
+  }
+
+  let settings = defaults;
+  try {
+    settings = validated(JSON.parse(localStorage.getItem(storageKey)), defaults);
+  } catch { /* The board also works when browser storage is unavailable. */ }
+
+  function draw(layer) {
+    const ctx = layer.getContext('2d');
+    const {width, height} = layer;
+    const {style, paper, ink, spacing} = settings;
+    ctx.fillStyle = paper;
+    ctx.fillRect(0, 0, width, height);
+    if (style === 'plain') return;
+    ctx.fillStyle = ink;
+    if (style === 'dots') {
+      // A single repeated tile keeps recolouring a tall sheet inexpensive.
+      const tile = document.createElement('canvas');
+      tile.width = tile.height = spacing;
+      const dot = tile.getContext('2d');
+      dot.fillStyle = ink;
+      dot.beginPath();
+      dot.arc(spacing / 2, spacing / 2, 1.7, 0, Math.PI * 2);
+      dot.fill();
+      const pattern = ctx.createPattern(tile, 'repeat');
+      ctx.save();
+      ctx.translate(spacing / 2, spacing / 2);
+      ctx.fillStyle = pattern;
+      ctx.fillRect(-spacing / 2, -spacing / 2, width, height);
+      ctx.restore();
+      return;
+    }
+    for (let y = spacing; y < height; y += spacing) ctx.fillRect(0, y - 1, width, 2);
+    if (style === 'grid') {
+      for (let x = spacing; x < width; x += spacing) ctx.fillRect(x - 1, 0, 2, height);
+    }
+  }
+
+  window.BoardBackground = {
+    get() { return {...settings}; },
+    set(change) {
+      const next = validated(change, settings);
+      if (Object.keys(next).every(key => next[key] === settings[key])) return;
+      settings = next;
+      for (const layer of layers) draw(layer);
+      try { localStorage.setItem(storageKey, JSON.stringify(settings)); } catch { /* Current sheet remains usable. */ }
+    },
+    attach(layer) {
+      layers.add(layer);
+      draw(layer);
+      return () => layers.delete(layer);
+    }
+  };
+})();
+
+(() => {
+  'use strict';
   const W=1200, H=(window.BoardSheetSize?.height ?? 640);
   const docs=new Map();
   const colors=[['#145e55','أخضر'],['#243a51','كحلي'],['#ad3759','وردي'],['#be5919','برتقالي'],['#64409a','بنفسجي'],['#c69306','ذهبي'],['#1d2422','أسود']];
@@ -3078,7 +3197,7 @@ License-Reference: /usr/share/common-licenses/GPL-3
       '<label class="wb-custom" title="اختيار لون آخر"><span aria-hidden="true">✚</span><input type="color" aria-label="اختيار لون آخر" data-wb-custom value="#145e55"></label></div>'+
       '<div class="wb-history"><button type="button" data-ct="undo">تراجع</button><button type="button" data-ct="redo">إعادة</button><button type="button" data-ct="delete" data-wb-action="delete" aria-pressed="false">حذف عنصر</button><button type="button" data-ct="clear">مسح الكل</button><button type="button" data-wb-export>حفظ كصورة</button></div></div>'+
       '<div class="wb-panel" data-wb-panel></div><p class="wb-hint" data-wb-hint role="status" aria-live="polite"></p>'+
-      '<div class="wb-work"><div class="wb-paper" data-wb-paper><canvas data-ct="paper" width="1200" height="'+H+'" tabindex="0" aria-label="مساحة السبورة للكتابة والرسم وتحرير العناصر"></canvas></div></div></div>';
+      '<div class="wb-work"><div class="wb-paper" data-wb-paper><canvas data-ct="paper" width="1200" height="'+H+'" tabindex="0" aria-label="مساحة السبورة للكتابة والرسم وتحرير العناصر"></canvas><canvas data-wb-background-layer aria-hidden="true" width="1200" height="'+H+'"></canvas></div></div></div>';
   }
   function distanceFromSegment(p,a,b){
     const dx=b.x-a.x,dy=b.y-a.y,t=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);
@@ -3186,6 +3305,8 @@ License-Reference: /usr/share/common-licenses/GPL-3
     const doc=docs.get(key);
     const find=s=>root.querySelector(s);
     const canvas=find('[data-ct="paper"]'),paper=find('[data-wb-paper]'),panel=find('[data-wb-panel]'),hint=find('[data-wb-hint]');
+    const background=find('[data-wb-background-layer]');
+    const detachBackground=window.BoardBackground.attach(background);
     paper.style.aspectRatio=W+' / '+H;
     const ctx=canvas.getContext('2d'),cache=document.createElement('canvas');cache.width=W;cache.height=H;
     const base=cache.getContext('2d');
@@ -3498,12 +3619,12 @@ License-Reference: /usr/share/common-licenses/GPL-3
     find('[data-wb-export]').onclick=()=>{
       finishLive();refresh();
       const flattened=document.createElement('canvas');flattened.width=W;flattened.height=H;const out=flattened.getContext('2d');
-      out.fillStyle='#fffefa';out.fillRect(0,0,W,H);out.drawImage(cache,0,0);
+      out.drawImage(background,0,0);out.drawImage(cache,0,0);
       flattened.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='سبورة_الرياضيات.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)},'image/png');
     };
     colorUI(doc.color);settings();refresh();
     const observer=new ResizeObserver(()=>{if(!closed)paint()});observer.observe(canvas);
-    return ()=>{if(closed)return;finishLive(true);text.destroy();images.destroy();symbols.destroy();calculator.destroy();graphs.destroy();solids.destroy();coordinates.destroy();geometry.destroy();table.destroy();fractions.destroy();place.destroy();closed=true;observer.disconnect()};
+    return ()=>{if(closed)return;finishLive(true);text.destroy();images.destroy();symbols.destroy();calculator.destroy();graphs.destroy();solids.destroy();coordinates.destroy();geometry.destroy();table.destroy();fractions.destroy();place.destroy();detachBackground();closed=true;observer.disconnect()};
   }
   window.ExpandedBoard={markup,mount};
 })();
@@ -3555,6 +3676,82 @@ License-Reference: /usr/share/common-licenses/GPL-3
   for(const [name,ids] of groups)group(name,ids.map(id=>rail.querySelector('[data-wb-tool="'+id+'"]')).filter(Boolean));
   group('أدوات إضافية',[...remaining]);
   drawer.append(rail);frame.append(drawer);
+
+  function addBackgroundSettings() {
+    const styles=[['plain','سادة'],['ruled','مسطّرة'],['grid','مربّعات'],['dots','منقّطة']];
+    const options={
+      paper:{label:'لون الورق',colors:[['#fffefa','عاجي'],['#ffffff','أبيض'],['#fff2ce','رملي'],['#e7f4e8','نعناعي'],['#e7f1fb','أزرق فاتح'],['#263d38','أخضر داكن']]},
+      ink:{label:'لون الخطوط والنقاط',colors:[['#c3d0bf','أخضر رمادي'],['#608575','أخضر'],['#86a7ca','أزرق'],['#ba879e','وردي'],['#bc9864','ذهبي'],['#53635e','رمادي داكن']]}
+    };
+    const opener=makeButton('خلفية السبورة','sb-background-opener');
+    opener.dataset.sbBackgroundOpen='';opener.setAttribute('aria-controls','sb-background-dialog');
+    opener.setAttribute('aria-haspopup','dialog');opener.setAttribute('aria-expanded','false');
+    opener.innerHTML='<span class="sb-background-mark" aria-hidden="true"></span><span>خلفية السبورة</span><i aria-hidden="true">‹</i>';
+    drawer.insertBefore(opener,rail);
+    const dialog=document.createElement('dialog');dialog.id='sb-background-dialog';dialog.className='sb-background-dialog';
+    dialog.setAttribute('aria-labelledby','sb-background-title');
+    dialog.innerHTML='<header class="sb-overlay-head"><h2 id="sb-background-title">خلفية السبورة</h2></header><div class="sb-background-body"><div class="sb-bg-styles" role="group" aria-label="نوع الخلفية"></div><div class="sb-bg-palettes"></div></div><div class="sb-bg-footer"><label class="sb-bg-spacing">التباعد <select data-sb-bg-spacing aria-label="تباعد الخطوط والنقاط"><option value="20">ضيّق</option><option value="32">متوسط</option><option value="48">واسع</option></select></label><button type="button" class="sb-bg-done" data-sb-bg-done>متابعة الرسم</button></div>';
+    const close=makeButton('إغلاق إعدادات الخلفية','sb-close');close.dataset.sbBgClose='';close.append(icon('close'));dialog.firstChild.append(close);
+    const grid=dialog.querySelector('.sb-bg-styles'),palettes=dialog.querySelector('.sb-bg-palettes');
+    const spacing=dialog.querySelector('[data-sb-bg-spacing]');
+    for(const [key,label] of styles){
+      const b=makeButton(label,'sb-bg-style');b.dataset.sbBgStyle=key;
+      const thumb=document.createElement('span'),caption=document.createElement('strong'),check=document.createElement('i');
+      thumb.className='sb-bg-preview';thumb.dataset.sbBgPreview=key;thumb.setAttribute('aria-hidden','true');
+      caption.textContent=label;check.className='sb-bg-check';check.textContent='✓';check.setAttribute('aria-hidden','true');
+      b.append(thumb,caption,check);grid.append(b);
+    }
+    for(const [key,option] of Object.entries(options)){
+      const field=document.createElement('fieldset'),title=document.createElement('legend'),row=document.createElement('div');
+      field.className='sb-bg-colors';field.dataset.sbBgField=key;title.textContent=option.label;row.className='sb-bg-color-row';field.append(title,row);
+      for(const [color,name] of option.colors){
+        const b=makeButton(option.label+'، '+name,'sb-bg-swatch');
+        b.dataset.sbBgSwatch=key;b.dataset.color=color;b.style.setProperty('--swatch-color',color);row.append(b);
+      }
+      const picker=document.createElement('label'),input=document.createElement('input'),text=document.createElement('span');
+      picker.className='sb-bg-custom';input.type='color';input.dataset.sbBgColor=key;
+      input.setAttribute('aria-label',option.label+' المخصّص');text.textContent='لون آخر';
+      picker.append(input,text);row.append(picker);palettes.append(field);
+    }
+    frame.append(dialog);
+    function sync() {
+      const state=window.BoardBackground.get();
+      dialog.style.setProperty('--sb-bg-paper',state.paper);dialog.style.setProperty('--sb-bg-ink',state.ink);
+      const gap=Number(state.spacing)||20;dialog.style.setProperty('--sb-bg-gap',gap/2+'px');
+      spacing.value=String(gap);spacing.disabled=state.style==='plain';
+      for(const b of grid.querySelectorAll('[data-sb-bg-style]'))b.setAttribute('aria-pressed',String(b.dataset.sbBgStyle===state.style));
+      for(const key of Object.keys(options)){
+        const group=palettes.querySelector('[data-sb-bg-field="'+key+'"]');
+        group.disabled=key==='ink'&&state.style==='plain';
+        group.querySelector('input').value=state[key];
+        for(const b of group.querySelectorAll('[data-sb-bg-swatch]'))b.setAttribute('aria-pressed',String(b.dataset.color.toLowerCase()===state[key].toLowerCase()));
+      }
+    }
+    function set(key,value){
+      if(window.BoardBackground.get()[key]!==value)window.BoardBackground.set({[key]:value});
+      sync();
+    }
+    grid.addEventListener('click',e=>{const b=e.target.closest('[data-sb-bg-style]');if(b)set('style',b.dataset.sbBgStyle);});
+    palettes.addEventListener('click',e=>{const b=e.target.closest('[data-sb-bg-swatch]');if(b&&!b.closest('fieldset').disabled)set(b.dataset.sbBgSwatch,b.dataset.color);});
+    function pick(e){const key=e.target.dataset.sbBgColor;if(key&&!e.target.closest('fieldset').disabled)set(key,e.target.value);}
+    palettes.addEventListener('input',pick);palettes.addEventListener('change',pick);
+    spacing.addEventListener('change',()=>{if(!spacing.disabled)set('spacing',Number(spacing.value));});
+    function dismiss(){if(dialog.open)dialog.close();}
+    close.onclick=dismiss;dialog.querySelector('[data-sb-bg-done]').onclick=dismiss;
+    dialog.addEventListener('click',e=>{
+      if(e.target!==dialog)return;
+      const r=dialog.getBoundingClientRect();
+      if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss();
+    });
+    dialog.addEventListener('keydown',e=>{
+      e.stopPropagation();if(e.key==='Escape'){e.preventDefault();dismiss();}
+    });
+    dialog.addEventListener('close',()=>{opener.setAttribute('aria-expanded','false');menu.focus({preventScroll:true});});
+    opener.onclick=()=>{
+      closeMenu();showSettings(false);sync();dialog.showModal();opener.setAttribute('aria-expanded','true');
+      grid.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+    };
+  }
 
   const inspector=document.createElement('aside');inspector.id='sb-settings-pane';inspector.className='sb-inspector';inspector.hidden=true;
   inspector.setAttribute('aria-labelledby','sb-inspector-title');
@@ -3659,6 +3856,7 @@ License-Reference: /usr/share/common-licenses/GPL-3
     if(focusView){focusView=false;syncFull();queueFit();}
   });
   const coreDisposer=window.ExpandedBoard.mount(frame,'standalone-math-whiteboard');
+  addBackgroundSettings();
   rail.querySelector('[data-wb-tool="pen"]').click();syncTool();syncFull();
   // The core can select an inserted or imported object without a menu click.
   const toolObserver=new MutationObserver(()=>syncTool());
